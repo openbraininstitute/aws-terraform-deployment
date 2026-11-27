@@ -639,6 +639,13 @@ variable "pcs_ami" {
   type = string
 }
 
+variable "pcs_slurm_version" {
+  description = "Slurm major version of the PCS cluster controller; pcs_ami must contain a compatible Slurm (see launch_system/pcs.tf)"
+  type        = string
+  # current version of environments that do not set it (production, sandboxes)
+  default = "25.05"
+}
+
 variable "pcs_large_instance_type" {
   description = "EC2 instance type for the large PCS compute node group"
   type        = string
