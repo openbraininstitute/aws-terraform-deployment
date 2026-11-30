@@ -73,7 +73,7 @@ data "aws_iam_policy_document" "obi_one_v2_ec2_instance_role_policy" {
 # Scratch space bind-mounted into the container. The container root filesystem is read-only and
 # /tmp is a small tmpfs that consumes task memory, so this is the only place the service can
 # write anything large -- notably circuits staged from private projects, which cannot be served
-# from the read-only S3 mounts. Backed by the instance root volume, hence opt-in together with
+# from the read-only S3 mounts. Backed by the instance root volume, so it goes together with
 # var.ec2_root_volume_size; when that is null nothing below is emitted.
 locals {
   scratch_enabled     = var.ec2_root_volume_size != null
