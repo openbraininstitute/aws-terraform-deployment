@@ -89,9 +89,10 @@ entitycore_svc_task_size = {
   memory = 2048
 }
 
-obi_one_v2_base_image_url    = "public.ecr.aws/openbraininstitute/obi-one"
-obi_one_v2_tag               = "2025.11.5"
-obi_one_v2_ec2_instance_type = "t3.small" # vCPUs: 2, Memory: 2 GiB
+obi_one_v2_base_image_url       = "public.ecr.aws/openbraininstitute/obi-one"
+obi_one_v2_tag                  = "2025.11.5"
+obi_one_v2_ec2_instance_type    = "t3.small" # vCPUs: 2, Memory: 2 GiB
+obi_one_v2_ec2_root_volume_size = null
 obi_one_v2_ecs_task_size = {
   cpu    = 2048
   memory = 1536
