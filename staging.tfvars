@@ -9,7 +9,7 @@ thumbnail_generation_api_docker_image_url = "public.ecr.aws/openbraininstitute/t
 cell_svc_docker_image_url                 = "public.ecr.aws/openbraininstitute/sonata-cell-position:2026.9.2"
 accounting_svc_docker_image_url           = "public.ecr.aws/openbraininstitute/accounting-service:2026.11.3"
 jupyterhub_ec2_type                       = "c7i.large"
-notebook_service_docker_image_url         = "985539765147.dkr.ecr.us-east-1.amazonaws.com/notebook-service:2026.11.24-1"
+notebook_service_docker_image_url         = "985539765147.dkr.ecr.us-east-1.amazonaws.com/notebook-service:2026.11.30-2"
 notebook_service_bucket_name              = "obi-notebook-service-statistics-staging"
 notebook_service_aws_k8s_thread_enabled   = true
 notebook_service_azure_k8s_thread_enabled = false
@@ -20,7 +20,7 @@ notebook_service_azure_storage_account    = "obijupstoragestag"
 keycloak_sbo_realm_url = "https://staging.cell-a.openbraininstitute.org/auth/realms/SBO"
 keycloak_url_with_auth = "https://staging.cell-a.openbraininstitute.org/auth/"
 
-neuroagent_typescript_docker_image_url = "985539765147.dkr.ecr.us-east-1.amazonaws.com/neuroagent:neuroagent-ts-v0.3.1"
+neuroagent_typescript_docker_image_url = "985539765147.dkr.ecr.us-east-1.amazonaws.com/neuroagent:neuroagent-ts-v0.4.1"
 ml_neuroagent_typescript_bucket_name   = "ml-neuroagent-typescript-staging"
 ml_typescript_subnet_a_cidr            = "10.0.9.0/24"
 ml_typescript_subnet_b_cidr            = "10.0.7.0/24"
@@ -124,7 +124,7 @@ entitycore_svc_aws_s3_internal_region    = "us-east-1"
 entitycore_svc_aws_s3_open_bucket        = "openbluebrain"
 entitycore_svc_aws_s3_open_region        = "us-west-2"
 entitycore_svc_s3_bucket_allowed_origins = ["*"]
-entitycore_svc_image_url                 = "public.ecr.aws/openbraininstitute/entitycore:2026.11.9"
+entitycore_svc_image_url                 = "public.ecr.aws/openbraininstitute/entitycore:2026.11.11"
 entitycore_svc_task_size = {
   cpu    = 1024
   memory = 4096
@@ -182,9 +182,10 @@ azure_nfs_internal_public_data_path = "/obibatchnfsstg/publicdata"
 resource_provisioner_container_hash = "1837363b2413d5e7cfd8c7a859ba4b3cd35c685acd4240f70101364aaaeee0b8"
 resource_provisioner_container_uri  = "985539765147.dkr.ecr.us-east-1.amazonaws.com/hpc-resource-provisioner:0.5.13.dev8"
 
-pcs_ami                 = "ami-008b7bc8fb22d7176"
+pcs_ami                 = "ami-03b06d0fe3fb4ff1c" # neurodamus 4.3.0, Slurm 25.05 + 26.05, PCS agent 1.6.0
 pcs_large_instance_type = "hpc7a.96xlarge"
 pcs_large_enable_efa    = true
+pcs_slurm_version       = "26.05"
 
 create_nas_backup_user         = true
 backup_s3_buckets              = ["entitycore-data-staging"] # placeholder for now
@@ -197,8 +198,8 @@ research_agent_enabled = true
 # --- logbook server: STAGING values ---
 # On: needs the common secret and the ECR pull permission for role logbook_service.
 logbook_enabled           = true
-logbook_svc_image_url     = "985539765147.dkr.ecr.us-east-1.amazonaws.com/logbook-server:2026.11.27.3"
-logbook_router_image_url  = "985539765147.dkr.ecr.us-east-1.amazonaws.com/logbook-router:2026.11.27.3" # same version as the server
+logbook_svc_image_url     = "985539765147.dkr.ecr.us-east-1.amazonaws.com/logbook-server:2026.11.30.1"
+logbook_router_image_url  = "985539765147.dkr.ecr.us-east-1.amazonaws.com/logbook-router:2026.11.30.1" # same version as the server
 logbook_svc_desired_count = 1                                                                          # one task is enough to test; use 2 to test the Redis relay between tasks
 logbook_svc_max_count     = 2                                                                          # one extra task, enough to watch a scale-out
 # Limit: about 80 connections, so at most 2 tasks (a deploy holds 58). Upgrade: db.t4g.small for up to 6.
