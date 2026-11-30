@@ -325,7 +325,7 @@ resource "aws_ecs_task_definition" "obi_one_v2_ecs_definition" {
         },
         {
           name  = "MPLCONFIGDIR",
-          value = "/tmp/matplotlib"
+          value = local.scratch_enabled ? "${local.scratch_mount_path}/matplotlib" : "/tmp/matplotlib"
         }
         ], local.scratch_enabled ? [{
           # Python's tempfile honours TMPDIR, so this moves every temporary directory the
