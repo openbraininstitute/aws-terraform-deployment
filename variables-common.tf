@@ -468,10 +468,9 @@ variable "obi_one_v2_ec2_root_volume_size" {
 
     Setting it also gives the task a writable scratch directory on that volume, used as its
     TMPDIR, which is what bounds the largest circuit obi-one can stage from a private project.
-    Environments left at null are unaffected: the launch template and task definition are
-    unchanged, so there is no plan diff and no instance replacement.
+    No default, so every environment sets it explicitly; null keeps the launch template and
+    task definition unchanged.
   EOT
-  default     = null
 }
 
 variable "obi_one_v2_ecs_task_size" {
