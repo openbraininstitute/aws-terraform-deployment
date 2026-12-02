@@ -5,11 +5,11 @@ nexus_obp_bucket_name                     = "nexus-obp-production"
 nexus_ship_bucket_name                    = "nexus-ship-production"
 nexus_openscience_bucket_name             = "nexus-openscience-production"
 virtual_lab_manager_docker_image_url      = "public.ecr.aws/openbraininstitute/virtual-lab-api:2026.11.04.1"
-thumbnail_generation_api_docker_image_url = "public.ecr.aws/openbraininstitute/thumbnail-generation-api:2026.11.17.3"
+thumbnail_generation_api_docker_image_url = "public.ecr.aws/openbraininstitute/thumbnail-generation-api:2026.12.02.1"
 cell_svc_docker_image_url                 = "public.ecr.aws/openbraininstitute/sonata-cell-position:2026.9.2"
 accounting_svc_docker_image_url           = "public.ecr.aws/openbraininstitute/accounting-service:2026.11.3"
 jupyterhub_ec2_type                       = "c7i.2xlarge"
-notebook_service_docker_image_url         = "985539765147.dkr.ecr.us-east-1.amazonaws.com/notebook-service:2026.11.24-1"
+notebook_service_docker_image_url         = "985539765147.dkr.ecr.us-east-1.amazonaws.com/notebook-service:2026.12.01-2"
 notebook_service_bucket_name              = "obi-notebook-service-statistics-prod"
 notebook_service_aws_k8s_thread_enabled   = true
 notebook_service_azure_k8s_thread_enabled = false
@@ -20,7 +20,7 @@ notebook_service_azure_storage_account    = "obijupstorageprod"
 keycloak_sbo_realm_url = "https://cell-a.openbraininstitute.org/auth/realms/SBO"
 keycloak_url_with_auth = "https://cell-a.openbraininstitute.org/auth/"
 
-neuroagent_typescript_docker_image_url = "985539765147.dkr.ecr.us-east-1.amazonaws.com/neuroagent:neuroagent-ts-v0.3.1"
+neuroagent_typescript_docker_image_url = "985539765147.dkr.ecr.us-east-1.amazonaws.com/neuroagent:neuroagent-ts-v0.4.1"
 ml_neuroagent_typescript_bucket_name   = "ml-neuroagent-typescript-production"
 ml_typescript_subnet_a_cidr            = "10.0.9.0/24"
 ml_typescript_subnet_b_cidr            = "10.0.7.0/24"
@@ -129,7 +129,7 @@ entitycore_svc_task_size = {
 }
 
 obi_one_v2_base_image_url       = "985539765147.dkr.ecr.us-east-1.amazonaws.com/obi-one"
-obi_one_v2_tag                  = "2026.11.10"
+obi_one_v2_tag                  = "2026.12.1"
 obi_one_v2_ec2_instance_type    = "t4g.large" # vCPUs: 2, Memory: 8 GiB
 obi_one_v2_ec2_root_volume_size = 100         # GiB; holds images, the S3 mount cache and staged circuits
 obi_one_v2_ecs_task_size = {
@@ -179,7 +179,7 @@ azure_nfs_internal_public_data_path = "/obibatchnfsprod/publicdata"
 resource_provisioner_container_hash = "1837363b2413d5e7cfd8c7a859ba4b3cd35c685acd4240f70101364aaaeee0b8"
 resource_provisioner_container_uri  = "985539765147.dkr.ecr.us-east-1.amazonaws.com/hpc-resource-provisioner:0.5.13.dev8"
 
-pcs_ami                 = "ami-008b7bc8fb22d7176"
+pcs_ami                 = "ami-03b06d0fe3fb4ff1c" # neurodamus 4.3.0, Slurm 25.05 + 26.05, PCS agent 1.6.0
 pcs_large_instance_type = "hpc7a.96xlarge"
 pcs_large_enable_efa    = true
 
