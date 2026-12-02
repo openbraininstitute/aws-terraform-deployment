@@ -5,7 +5,7 @@ nexus_obp_bucket_name                     = "nexus-obp-production-staging-test"
 nexus_ship_bucket_name                    = "nexus-ship-production-staging-test"
 nexus_openscience_bucket_name             = "nexus-openscience-production-staging-test"
 virtual_lab_manager_docker_image_url      = "public.ecr.aws/openbraininstitute/virtual-lab-api:2026.11.04.1"
-thumbnail_generation_api_docker_image_url = "public.ecr.aws/openbraininstitute/thumbnail-generation-api:2026.11.17.3"
+thumbnail_generation_api_docker_image_url = "public.ecr.aws/openbraininstitute/thumbnail-generation-api:2026.12.02.1"
 cell_svc_docker_image_url                 = "public.ecr.aws/openbraininstitute/sonata-cell-position:2026.9.2"
 accounting_svc_docker_image_url           = "public.ecr.aws/openbraininstitute/accounting-service:2026.11.3"
 jupyterhub_ec2_type                       = "c7i.large"
@@ -198,8 +198,8 @@ research_agent_enabled = true
 # --- logbook server: STAGING values ---
 # On: needs the common secret and the ECR pull permission for role logbook_service.
 logbook_enabled           = true
-logbook_svc_image_url     = "985539765147.dkr.ecr.us-east-1.amazonaws.com/logbook-server:2026.12.1.5"
-logbook_router_image_url  = "985539765147.dkr.ecr.us-east-1.amazonaws.com/logbook-router:2026.12.1.5" # same version as the server
+logbook_svc_image_url     = "985539765147.dkr.ecr.us-east-1.amazonaws.com/logbook-server:2026.12.2.2"
+logbook_router_image_url  = "985539765147.dkr.ecr.us-east-1.amazonaws.com/logbook-router:2026.12.2.2" # same version as the server
 logbook_svc_desired_count = 1                                                                         # one task is enough to test; use 2 to test the Redis relay between tasks
 logbook_svc_max_count     = 2                                                                         # one extra task, enough to watch a scale-out
 # Limit: about 80 connections, so at most 2 tasks (a deploy holds 58). Upgrade: db.t4g.small for up to 6.
