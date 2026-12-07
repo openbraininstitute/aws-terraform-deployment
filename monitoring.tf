@@ -1,3 +1,24 @@
+# Teams delivery failures
+# Emails are used on purpose: the notification must not depend on the Teams webhooks being healthy
+
+resource "aws_sns_topic" "teams_delivery_failures" {
+  count = var.teams_delivery_failure_alert_email == null ? 0 : 1
+
+  name = "teams-delivery-failures"
+}
+
+resource "aws_sns_topic_subscription" "teams_delivery_failures_email" {
+  count = var.teams_delivery_failure_alert_email == null ? 0 : 1
+
+  topic_arn = aws_sns_topic.teams_delivery_failures[0].arn
+  protocol  = "email"
+  endpoint  = var.teams_delivery_failure_alert_email
+}
+
+locals {
+  teams_delivery_failure_topic_arn = var.teams_delivery_failure_alert_email == null ? null : aws_sns_topic.teams_delivery_failures[0].arn
+}
+
 # Accounting logs
 
 module "accounting_cloudwatch_error_log_entries_to_sns" {
@@ -20,6 +41,8 @@ module "debug_accounting_cloudwatch_error_log_sns_topic" {
 
 module "accounting_error_log_sns_entries_to_teams" {
   source = "./sns_entries_to_teams"
+
+  delivery_failure_sns_topic_arn = local.teams_delivery_failure_topic_arn
 
   webhook_secret_arn = local.teams_webhook_secrets_arn
   webhook_secret_key = "accounting_logs_errors"
@@ -64,6 +87,8 @@ module "debug_accounting_db_metrics_alerts_sns_topic" {
 module "accounting_db_metrics_alerts_sns_entries_to_teams" {
   source = "./sns_entries_to_teams"
 
+  delivery_failure_sns_topic_arn = local.teams_delivery_failure_topic_arn
+
   webhook_secret_arn = local.teams_webhook_secrets_arn
   webhook_secret_key = local.webhook_secret_key_for_metrics_alerts
 
@@ -107,6 +132,8 @@ module "debug_auth_manager_db_metrics_alerts_sns_topic" {
 module "auth_manager_db_metrics_alerts_sns_entries_to_teams" {
   source = "./sns_entries_to_teams"
 
+  delivery_failure_sns_topic_arn = local.teams_delivery_failure_topic_arn
+
   webhook_secret_arn = local.teams_webhook_secrets_arn
   webhook_secret_key = local.webhook_secret_key_for_metrics_alerts
 
@@ -137,6 +164,8 @@ module "debug_entitycore_cloudwatch_error_log_sns_topic" {
 
 module "entitycore_error_log_sns_entries_to_teams" {
   source = "./sns_entries_to_teams"
+
+  delivery_failure_sns_topic_arn = local.teams_delivery_failure_topic_arn
 
   webhook_secret_arn = local.teams_webhook_secrets_arn
   webhook_secret_key = "entity_core_logs_errors"
@@ -181,6 +210,8 @@ module "debug_entitycore_db_metrics_alerts_sns_topic" {
 module "entitycore_db_metrics_alerts_sns_entries_to_teams" {
   source = "./sns_entries_to_teams"
 
+  delivery_failure_sns_topic_arn = local.teams_delivery_failure_topic_arn
+
   webhook_secret_arn = local.teams_webhook_secrets_arn
   webhook_secret_key = local.webhook_secret_key_for_metrics_alerts
 
@@ -223,6 +254,8 @@ module "debug_keycloak_db_metrics_alerts_sns_topic" {
 
 module "keycloak_db_metrics_alerts_sns_entries_to_teams" {
   source = "./sns_entries_to_teams"
+
+  delivery_failure_sns_topic_arn = local.teams_delivery_failure_topic_arn
 
   webhook_secret_arn = local.teams_webhook_secrets_arn
   webhook_secret_key = local.webhook_secret_key_for_metrics_alerts
@@ -267,6 +300,8 @@ module "debug_launch_system_db_metrics_alerts_sns_topic" {
 module "launch_system_db_metrics_alerts_sns_entries_to_teams" {
   source = "./sns_entries_to_teams"
 
+  delivery_failure_sns_topic_arn = local.teams_delivery_failure_topic_arn
+
   webhook_secret_arn = local.teams_webhook_secrets_arn
   webhook_secret_key = local.webhook_secret_key_for_metrics_alerts
 
@@ -309,6 +344,8 @@ module "debug_ml_rds_ts_postgres_db_metrics_alerts_sns_topic" {
 
 module "ml_rds_ts_postgres_db_metrics_alerts_sns_entries_to_teams" {
   source = "./sns_entries_to_teams"
+
+  delivery_failure_sns_topic_arn = local.teams_delivery_failure_topic_arn
 
   webhook_secret_arn = local.teams_webhook_secrets_arn
   webhook_secret_key = local.webhook_secret_key_for_metrics_alerts
@@ -353,6 +390,8 @@ module "debug_vlm_db_metrics_alerts_sns_topic" {
 module "vlm_db_metrics_alerts_sns_entries_to_teams" {
   source = "./sns_entries_to_teams"
 
+  delivery_failure_sns_topic_arn = local.teams_delivery_failure_topic_arn
+
   webhook_secret_arn = local.teams_webhook_secrets_arn
   webhook_secret_key = local.webhook_secret_key_for_metrics_alerts
 
@@ -382,6 +421,8 @@ module "debug_notebookservice_cloudwatch_error_log_sns_topic" {
 
 module "notebookservice_error_log_sns_entries_to_teams" {
   source = "./sns_entries_to_teams"
+
+  delivery_failure_sns_topic_arn = local.teams_delivery_failure_topic_arn
 
   webhook_secret_arn = local.teams_webhook_secrets_arn
   webhook_secret_key = "notebook_service_logs_errors"
@@ -420,6 +461,8 @@ module "debug_notebookservice_cloudwatch_metric_alarms" {
 module "notebookservice_cloudwatch_metric_alarms_sns_entries_to_teams" {
   source = "./sns_entries_to_teams"
 
+  delivery_failure_sns_topic_arn = local.teams_delivery_failure_topic_arn
+
   webhook_secret_arn = local.teams_webhook_secrets_arn
   webhook_secret_key = local.webhook_secret_key_for_metrics_alerts
 
@@ -453,7 +496,9 @@ module "debug_logbook_cloudwatch_error_log_sns_topic" {
 
 module "logbook_error_log_sns_entries_to_teams" {
   source = "./sns_entries_to_teams"
-  count  = var.logbook_enabled ? 1 : 0
+
+  delivery_failure_sns_topic_arn = local.teams_delivery_failure_topic_arn
+  count                          = var.logbook_enabled ? 1 : 0
 
   webhook_secret_arn = local.teams_webhook_secrets_arn
   webhook_secret_key = "logbook_logs_errors" # key to add to the Teams webhook secret
@@ -476,7 +521,9 @@ module "debug_logbook_cloudwatch_metric_alarms" {
 
 module "logbook_cloudwatch_metric_alarms_sns_entries_to_teams" {
   source = "./sns_entries_to_teams"
-  count  = var.logbook_enabled ? 1 : 0
+
+  delivery_failure_sns_topic_arn = local.teams_delivery_failure_topic_arn
+  count                          = var.logbook_enabled ? 1 : 0
 
   webhook_secret_arn = local.teams_webhook_secrets_arn
   webhook_secret_key = local.webhook_secret_key_for_metrics_alerts
@@ -520,7 +567,9 @@ module "debug_logbook_db_metrics_alerts_sns_topic" {
 
 module "logbook_db_metrics_alerts_sns_entries_to_teams" {
   source = "./sns_entries_to_teams"
-  count  = var.logbook_enabled ? 1 : 0
+
+  delivery_failure_sns_topic_arn = local.teams_delivery_failure_topic_arn
+  count                          = var.logbook_enabled ? 1 : 0
 
   webhook_secret_arn = local.teams_webhook_secrets_arn
   webhook_secret_key = local.webhook_secret_key_for_metrics_alerts
@@ -547,6 +596,8 @@ module "debug_aws_errors_sns_topic" {
 module "generic_aws_errors_sns_entries_to_teams" {
   source = "./sns_entries_to_teams"
 
+  delivery_failure_sns_topic_arn = local.teams_delivery_failure_topic_arn
+
   webhook_secret_arn = local.teams_webhook_secrets_arn
   webhook_secret_key = "generic_aws_errors"
 
@@ -572,6 +623,8 @@ module "debug_aws_ses_events_sns_topic" {
 
 module "aws_ses_events_sns_entries_to_teams" {
   source = "./sns_entries_to_teams"
+
+  delivery_failure_sns_topic_arn = local.teams_delivery_failure_topic_arn
 
   webhook_secret_arn = local.teams_webhook_secrets_arn
   webhook_secret_key = "ses_events"

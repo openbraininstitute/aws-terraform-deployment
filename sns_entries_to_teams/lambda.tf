@@ -79,6 +79,15 @@ resource "aws_iam_policy" "lambda_policy" {
         Resource = var.webhook_secret_arn
       },
       {
+        Sid      = "AllowPutDeliveryFailureMetric"
+        Effect   = "Allow"
+        Action   = "cloudwatch:PutMetricData"
+        Resource = "*"
+        Condition = {
+          StringEquals = { "cloudwatch:namespace" = "TeamsDelivery" }
+        }
+      },
+      {
         Sid    = "AllowLogging"
         Effect = "Allow"
         Action = [
@@ -95,4 +104,25 @@ resource "aws_iam_policy" "lambda_policy" {
 resource "aws_iam_role_policy_attachment" "lambda_policy_attach" {
   role       = aws_iam_role.lambda_role.name
   policy_arn = aws_iam_policy.lambda_policy.arn
+}
+
+resource "aws_cloudwatch_metric_alarm" "teams_delivery_failures" {
+  count = var.delivery_failure_sns_topic_arn == null ? 0 : 1
+
+  alarm_name          = "${var.unique_short_name}-teams-delivery-failures"
+  alarm_description   = "Sending a message to Teams failed in ${aws_lambda_function.function.function_name}. Check its logs and the webhook in the secret."
+  namespace           = "TeamsDelivery"
+  metric_name         = "DeliveryFailures"
+  statistic           = "Sum"
+  period              = 300
+  evaluation_periods  = 1
+  threshold           = 1
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  treat_missing_data  = "notBreaching"
+
+  dimensions = {
+    Source = var.unique_short_name
+  }
+
+  alarm_actions = [var.delivery_failure_sns_topic_arn]
 }
