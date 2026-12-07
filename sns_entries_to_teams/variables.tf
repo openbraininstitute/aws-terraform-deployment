@@ -35,3 +35,9 @@ variable "webhook_secret_key" {
   description = "The key to use in the secret containing the webhooks"
   type        = string
 }
+
+variable "delivery_failure_sns_topic_arn" {
+  description = "SNS topic to notify when sending a message to Teams fails. No alarm is created when null"
+  type        = string
+  default     = null
+}

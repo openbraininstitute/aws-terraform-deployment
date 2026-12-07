@@ -9,6 +9,7 @@ thumbnail_generation_api_docker_image_url = "public.ecr.aws/openbraininstitute/t
 cell_svc_docker_image_url                 = "public.ecr.aws/openbraininstitute/sonata-cell-position:2026.9.2"
 accounting_svc_docker_image_url           = "public.ecr.aws/openbraininstitute/accounting-service:2026.11.3"
 jupyterhub_ec2_type                       = "c7i.2xlarge"
+teams_delivery_failure_alert_email        = "obi.administrator@openbraininstitute.org"
 notebook_service_docker_image_url         = "985539765147.dkr.ecr.us-east-1.amazonaws.com/notebook-service:2026.12.01-2"
 notebook_service_bucket_name              = "obi-notebook-service-statistics-prod"
 notebook_service_aws_k8s_thread_enabled   = true

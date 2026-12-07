@@ -697,3 +697,9 @@ variable "databases_to_backup_arns" {
   type        = list(string)
   description = "ARNs for the databases that need to be backed up"
 }
+
+variable "teams_delivery_failure_alert_email" {
+  type        = string
+  description = "Email address notified when a message to Teams fails to be delivered. No alarms are created when null"
+  default     = null
+}
