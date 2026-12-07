@@ -124,14 +124,14 @@ entitycore_svc_aws_s3_internal_region    = "us-east-1"
 entitycore_svc_aws_s3_open_bucket        = "openbluebrain"
 entitycore_svc_aws_s3_open_region        = "us-west-2"
 entitycore_svc_s3_bucket_allowed_origins = ["*"]
-entitycore_svc_image_url                 = "public.ecr.aws/openbraininstitute/entitycore:2026.12.1"
+entitycore_svc_image_url                 = "public.ecr.aws/openbraininstitute/entitycore:2026.12.3"
 entitycore_svc_task_size = {
   cpu    = 1024
   memory = 4096
 }
 
 obi_one_v2_base_image_url       = "985539765147.dkr.ecr.us-east-1.amazonaws.com/obi-one"
-obi_one_v2_tag                  = "2026.12.3"
+obi_one_v2_tag                  = "2026.12.4"
 obi_one_v2_ec2_instance_type    = "t4g.medium" # vCPUs: 2, Memory: 4 GiB
 obi_one_v2_ec2_root_volume_size = 50           # GiB; holds images, the S3 mount cache and staged circuits
 obi_one_v2_ecs_task_size = {
@@ -182,7 +182,7 @@ azure_nfs_internal_public_data_path = "/obibatchnfsstg/publicdata"
 resource_provisioner_container_hash = "1837363b2413d5e7cfd8c7a859ba4b3cd35c685acd4240f70101364aaaeee0b8"
 resource_provisioner_container_uri  = "985539765147.dkr.ecr.us-east-1.amazonaws.com/hpc-resource-provisioner:0.5.13.dev8"
 
-pcs_ami                 = "ami-03b06d0fe3fb4ff1c" # neurodamus 4.3.0, Slurm 25.05 + 26.05, PCS agent 1.6.0
+pcs_ami                 = "ami-059c93e66810912b5" # neurodamus 4.4.1, libsonata 0.3.0, Slurm 25.05 + 26.05, PCS agent 1.6.0
 pcs_large_instance_type = "hpc7a.96xlarge"
 pcs_large_enable_efa    = true
 pcs_slurm_version       = "26.05"
