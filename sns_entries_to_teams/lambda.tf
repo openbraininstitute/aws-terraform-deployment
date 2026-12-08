@@ -107,7 +107,7 @@ resource "aws_iam_role_policy_attachment" "lambda_policy_attach" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "teams_delivery_failures" {
-  count = var.delivery_failure_sns_topic_arn == null ? 0 : 1
+  count = var.delivery_failure_alarm_enabled ? 1 : 0
 
   alarm_name          = "${var.unique_short_name}-teams-delivery-failures"
   alarm_description   = "Sending a message to Teams failed in ${aws_lambda_function.function.function_name}. Check its logs and the webhook in the secret."
