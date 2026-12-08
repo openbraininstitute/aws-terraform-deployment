@@ -235,6 +235,11 @@ locals {
     )
     content_type = "text/json"
   }
+  openai_apps_challenge = {
+    key          = ".well-known/openai-apps-challenge"
+    content      = "r17UEFPcugIFRVQrfc5U67Gx0v3ncSB2ZGBABoDn8eg"
+    content_type = "text/plain"
+  }
   jupyterhub_requirements = {
     key          = "jupyterhub/requirements.txt"
     source       = "${path.module}/jupyterhub_requirements.txt"
@@ -274,6 +279,14 @@ resource "aws_s3_object" "entraid_verification" {
   key          = local.entraid_verification.key
   content      = local.entraid_verification.content
   content_type = local.entraid_verification.content_type
+}
+
+resource "aws_s3_object" "openai_apps_challenge" {
+  bucket = var.static_content_bucket_name
+
+  key          = local.openai_apps_challenge.key
+  content      = local.openai_apps_challenge.content
+  content_type = local.openai_apps_challenge.content_type
 }
 
 resource "aws_s3_object" "jupyterhub_requirements" {
@@ -379,6 +392,28 @@ resource "aws_lb_listener_rule" "entraid_verification" {
   condition {
     path_pattern {
       values = ["/.well-known/microsoft-identity-association.json"]
+    }
+  }
+}
+
+resource "aws_lb_listener_rule" "openai_apps_challenge" {
+  listener_arn = var.alb_listener_arn
+  priority     = var.alb_listener_rule_priority + 5
+
+  action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.static_data_tg.arn
+  }
+
+  condition {
+    host_header {
+      values = [var.domain_name]
+    }
+  }
+
+  condition {
+    path_pattern {
+      values = ["/.well-known/openai-apps-challenge"]
     }
   }
 }
