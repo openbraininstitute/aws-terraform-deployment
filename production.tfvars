@@ -5,9 +5,9 @@ nexus_obp_bucket_name                     = "nexus-obp-production"
 nexus_ship_bucket_name                    = "nexus-ship-production"
 nexus_openscience_bucket_name             = "nexus-openscience-production"
 virtual_lab_manager_docker_image_url      = "public.ecr.aws/openbraininstitute/virtual-lab-api:2026.11.04.1"
-thumbnail_generation_api_docker_image_url = "public.ecr.aws/openbraininstitute/thumbnail-generation-api:2026.12.02.1"
+thumbnail_generation_api_docker_image_url = "public.ecr.aws/openbraininstitute/thumbnail-generation-api:2026.12.03.1"
 cell_svc_docker_image_url                 = "public.ecr.aws/openbraininstitute/sonata-cell-position:2026.9.2"
-accounting_svc_docker_image_url           = "public.ecr.aws/openbraininstitute/accounting-service:2026.11.3"
+accounting_svc_docker_image_url           = "public.ecr.aws/openbraininstitute/accounting-service:2026.12.1"
 jupyterhub_ec2_type                       = "c7i.2xlarge"
 teams_delivery_failure_alert_email        = "obi.administrator@openbraininstitute.org"
 notebook_service_docker_image_url         = "985539765147.dkr.ecr.us-east-1.amazonaws.com/notebook-service:2026.12.01-2"
@@ -21,7 +21,7 @@ notebook_service_azure_storage_account    = "obijupstorageprod"
 keycloak_sbo_realm_url = "https://cell-a.openbraininstitute.org/auth/realms/SBO"
 keycloak_url_with_auth = "https://cell-a.openbraininstitute.org/auth/"
 
-neuroagent_typescript_docker_image_url = "985539765147.dkr.ecr.us-east-1.amazonaws.com/neuroagent:neuroagent-ts-v0.4.1"
+neuroagent_typescript_docker_image_url = "985539765147.dkr.ecr.us-east-1.amazonaws.com/neuroagent:neuroagent-ts-v0.5.1"
 ml_neuroagent_typescript_bucket_name   = "ml-neuroagent-typescript-production"
 ml_typescript_subnet_a_cidr            = "10.0.9.0/24"
 ml_typescript_subnet_b_cidr            = "10.0.7.0/24"
@@ -123,14 +123,14 @@ entitycore_svc_aws_s3_internal_region    = "us-east-1"
 entitycore_svc_aws_s3_open_bucket        = "openbluebrain"
 entitycore_svc_aws_s3_open_region        = "us-west-2"
 entitycore_svc_s3_bucket_allowed_origins = ["*"]
-entitycore_svc_image_url                 = "public.ecr.aws/openbraininstitute/entitycore:2026.11.11"
+entitycore_svc_image_url                 = "public.ecr.aws/openbraininstitute/entitycore:2026.12.3"
 entitycore_svc_task_size = {
   cpu    = 1024
   memory = 4096
 }
 
 obi_one_v2_base_image_url       = "985539765147.dkr.ecr.us-east-1.amazonaws.com/obi-one"
-obi_one_v2_tag                  = "2026.12.1"
+obi_one_v2_tag                  = "2026.12.6"
 obi_one_v2_ec2_instance_type    = "t4g.large" # vCPUs: 2, Memory: 8 GiB
 obi_one_v2_ec2_root_volume_size = 100         # GiB; holds images, the S3 mount cache and staged circuits
 obi_one_v2_ecs_task_size = {
@@ -180,7 +180,7 @@ azure_nfs_internal_public_data_path = "/obibatchnfsprod/publicdata"
 resource_provisioner_container_hash = "1837363b2413d5e7cfd8c7a859ba4b3cd35c685acd4240f70101364aaaeee0b8"
 resource_provisioner_container_uri  = "985539765147.dkr.ecr.us-east-1.amazonaws.com/hpc-resource-provisioner:0.5.13.dev8"
 
-pcs_ami                 = "ami-03b06d0fe3fb4ff1c" # neurodamus 4.3.0, Slurm 25.05 + 26.05, PCS agent 1.6.0
+pcs_ami                 = "ami-059c93e66810912b5" # neurodamus 4.4.1, libsonata 0.3.0, Slurm 25.05 + 26.05, PCS agent 1.6.0
 pcs_large_instance_type = "hpc7a.96xlarge"
 pcs_large_enable_efa    = true
 pcs_slurm_version       = "26.05"
