@@ -237,7 +237,7 @@ locals {
   }
   openai_apps_challenge = {
     key          = ".well-known/openai-apps-challenge"
-    content      = "r17UEFPcugIFRVQrfc5U67Gx0v3ncSB2ZGBABoDn8eg"
+    content      = "rl7UEFPcuglFRVQrfc5U67Gx0v3ncSB2ZGBABoDn8eg"
     content_type = "text/plain"
   }
   jupyterhub_requirements = {
