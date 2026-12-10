@@ -115,7 +115,7 @@ module "ecs_service_agent" {
         },
         {
           name  = "NEUROAGENT__MISC__CONTEXT_SUMMARY_THRESHOLD_TOKENS"
-          value = "100000"
+          value = "272000"
         },
         {
           name  = "NEUROAGENT__STORAGE__BUCKET_NAME"
