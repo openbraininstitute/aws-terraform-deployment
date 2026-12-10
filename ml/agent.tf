@@ -114,6 +114,10 @@ module "ecs_service_agent" {
           value = join(",", var.cors_origins)
         },
         {
+          name  = "NEUROAGENT__MISC__CONTEXT_SUMMARY_THRESHOLD_TOKENS"
+          value = "272000"
+        },
+        {
           name  = "NEUROAGENT__STORAGE__BUCKET_NAME"
           value = var.neuroagent_bucket_name
         },
