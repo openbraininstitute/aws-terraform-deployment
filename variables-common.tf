@@ -641,7 +641,8 @@ variable "pcs_ami" {
 variable "pcs_slurm_version" {
   description = "Slurm major version of the PCS cluster controller; pcs_ami must contain a compatible Slurm (see launch_system/pcs.tf)"
   type        = string
-  # current version of environments that do not set it (production, sandboxes)
+  # used by environments that do not set it: the sandboxes, still on 25.05
+  # (staging and production set 26.05); new environments should set it
   default = "25.05"
 }
 
