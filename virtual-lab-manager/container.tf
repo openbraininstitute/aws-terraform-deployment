@@ -221,11 +221,11 @@ resource "aws_ecs_task_definition" "virtual_lab_manager_ecs_definition" {
         },
         {
           name  = "DISCOUNT_MONTHLY_ID"
-          value = "monthly_promotion_2nd_year"
+          value = "monthly_promotion_2027"
         },
         {
           name  = "DISCOUNT_YEARLY_ID"
-          value = "yearly_promotion_2nd_year"
+          value = "yearly_promotion_2027"
         },
         {
           name  = "ENABLE_WELCOME_BONUS"
