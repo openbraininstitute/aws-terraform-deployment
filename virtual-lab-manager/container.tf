@@ -228,6 +228,10 @@ resource "aws_ecs_task_definition" "virtual_lab_manager_ecs_definition" {
           value = "yearly_promotion_2027"
         },
         {
+          name  = "DISCOUNT_END_AT"
+          value = "2027-12-31T23:59:59Z"
+        },
+        {
           name  = "ENABLE_WELCOME_BONUS"
           value = "true"
         },
