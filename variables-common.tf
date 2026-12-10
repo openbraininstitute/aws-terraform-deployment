@@ -641,9 +641,6 @@ variable "pcs_ami" {
 variable "pcs_slurm_version" {
   description = "Slurm major version of the PCS cluster controller; pcs_ami must contain a compatible Slurm (see launch_system/pcs.tf)"
   type        = string
-  # current AWS PCS version; environments still on an older one set it
-  # explicitly (the sandboxes, on 25.05)
-  default = "26.05"
 }
 
 variable "pcs_large_instance_type" {
