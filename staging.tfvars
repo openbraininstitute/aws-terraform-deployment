@@ -131,7 +131,7 @@ entitycore_svc_task_size = {
 }
 
 obi_one_v2_base_image_url       = "985539765147.dkr.ecr.us-east-1.amazonaws.com/obi-one"
-obi_one_v2_tag                  = "2026.12.6"
+obi_one_v2_tag                  = "2026.12.8"
 obi_one_v2_ec2_instance_type    = "t4g.medium" # vCPUs: 2, Memory: 4 GiB
 obi_one_v2_ec2_root_volume_size = 50           # GiB; holds images, the S3 mount cache and staged circuits
 obi_one_v2_ecs_task_size = {
@@ -182,7 +182,7 @@ azure_nfs_internal_public_data_path = "/obibatchnfsstg/publicdata"
 resource_provisioner_container_hash = "1837363b2413d5e7cfd8c7a859ba4b3cd35c685acd4240f70101364aaaeee0b8"
 resource_provisioner_container_uri  = "985539765147.dkr.ecr.us-east-1.amazonaws.com/hpc-resource-provisioner:0.5.13.dev8"
 
-pcs_ami                 = "ami-0b034305c7eb28503" # neurodamus 4.4.2, libsonata 0.3.1, Slurm 26.05, PCS agent 1.6.0
+pcs_ami                 = "ami-03918c6c5447c37b2" # neurodamus 4.4.4, libsonata 0.3.1, Slurm 26.05, PCS agent 1.6.0
 pcs_large_instance_type = "hpc7a.96xlarge"
 pcs_large_enable_efa    = true
 pcs_slurm_version       = "26.05"
