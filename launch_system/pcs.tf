@@ -164,7 +164,7 @@ resource "awscc_pcs_compute_node_group" "pcs_nodegroup_small" {
 
   instance_configs = [
     {
-      instance_type = "t3a.xlarge"
+      instance_type = local.pcs_small_instance_type
     },
   ]
 
@@ -172,15 +172,14 @@ resource "awscc_pcs_compute_node_group" "pcs_nodegroup_small" {
 
   scaling_configuration = {
     min_instance_count = 0
-    # SMALL cluster allows 32 total across all node groups; large reserves 20
-    max_instance_count = 12
+    max_instance_count = local.pcs_small_max_instance_count
   }
 
   slurm_configuration = {
     slurm_custom_settings = [
       {
         parameter_name  = "MemSpecLimit"
-        parameter_value = 750
+        parameter_value = local.pcs_mem_spec_limit_mib
       },
     ]
   }
@@ -241,7 +240,7 @@ resource "awscc_pcs_compute_node_group" "pcs_nodegroup_large" {
     slurm_custom_settings = [
       {
         parameter_name  = "MemSpecLimit"
-        parameter_value = 750
+        parameter_value = local.pcs_mem_spec_limit_mib
       },
     ]
   }
@@ -268,6 +267,14 @@ resource "awscc_pcs_queue" "pcs_queue_large" {
 
 locals {
   large_fallback_map = { for i, v in var.pcs_large_alternate_node_types : "alt${i}" => v }
+
+  # Shared with compute_cell_definitions.tf, which reports them to launch-system clients.
+  pcs_small_instance_type = "t3a.xlarge"
+  # SMALL cluster allows 32 total across all node groups; large reserves 20
+  pcs_small_max_instance_count          = 12
+  pcs_large_fallback_max_instance_count = 1
+  # Memory (MiB) Slurm reserves on each node for its daemons (MemSpecLimit); jobs get the rest.
+  pcs_mem_spec_limit_mib = 750
 }
 
 resource "awscc_pcs_compute_node_group" "pcs_ng_large_fallback" {
@@ -294,14 +301,14 @@ resource "awscc_pcs_compute_node_group" "pcs_ng_large_fallback" {
     slurm_custom_settings = [
       {
         parameter_name  = "MemSpecLimit"
-        parameter_value = 750
+        parameter_value = local.pcs_mem_spec_limit_mib
       },
     ]
   }
 
   scaling_configuration = {
     min_instance_count = 0
-    max_instance_count = 1
+    max_instance_count = local.pcs_large_fallback_max_instance_count
   }
 
   subnet_ids = [aws_subnet.pcs.id]
