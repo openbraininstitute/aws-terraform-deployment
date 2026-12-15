@@ -185,6 +185,9 @@ pcs_large_instance_type = "hpc7a.96xlarge"
 pcs_large_enable_efa    = true
 pcs_slurm_version       = "26.05"
 
+# HPC On-Demand vCPU quota (L-F7808C92) is 16384 (85 x hpc7a.96xlarge); capped by PCS SMALL cluster (32 nodes) minus small node group (12)
+pcs_large_nodes_max_instance_count = 20
+
 datasync_target_account                = "992382665735"
 destination_entitycore_internal_bucket = "entitycore-data-staging"
 

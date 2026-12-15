@@ -654,9 +654,8 @@ variable "pcs_large_enable_efa" {
 }
 
 variable "pcs_large_nodes_max_instance_count" {
-  description = "Max nodes in the large PCS node group; keep max * vCPUs of pcs_large_instance_type within the account EC2 On-Demand HPC vCPU quota (L-F7808C92), else PCS scale-ups fail with VcpuLimitExceeded"
+  description = "Max nodes in the large PCS node group; keep max * vCPUs of pcs_large_instance_type within the account EC2 On-Demand HPC vCPU quota (L-F7808C92), else PCS scale-ups fail with VcpuLimitExceeded. PCS cluster size SMALL caps all node groups at 32 instances in total"
   type        = number
-  default     = 20
 }
 variable "datasync_target_account" {
   type        = string
