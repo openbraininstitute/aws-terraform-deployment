@@ -20,9 +20,9 @@ locals {
         machine = [
           {
             vcpu_min   = 1
-            vcpu_max   = 16
+            vcpu_max   = 32
             memory_min = 2
-            memory_max = 120
+            memory_max = 244
             type       = "machine"
             image_type = "python_3_12_compiler"
             placement = {
@@ -35,9 +35,9 @@ locals {
           },
           {
             vcpu_min   = 1
-            vcpu_max   = 16
+            vcpu_max   = 32
             memory_min = 2
-            memory_max = 120
+            memory_max = 244
             type       = "machine"
             image_type = "python_3_12_inait"
             placement = {
@@ -50,9 +50,9 @@ locals {
           },
           {
             vcpu_min   = 1
-            vcpu_max   = 16
+            vcpu_max   = 32
             memory_min = 2
-            memory_max = 120
+            memory_max = 244
             type       = "machine"
             image_type = "python_3_12_openmpi5_neuron9_neurodamus"
             placement = {
