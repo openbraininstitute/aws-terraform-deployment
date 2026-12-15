@@ -142,6 +142,8 @@ pcs_large_instance_type = "c5n.large" # 2 vCPUs, 5.3 GiB
 pcs_large_enable_efa    = false
 pcs_slurm_version       = "25.05" # not moved to 26.05 yet; first roll out a pcs_ami that contains Slurm 26.05
 
+pcs_large_nodes_max_instance_count = 10
+
 create_nas_backup_user         = false
 backup_s3_buckets              = []
 ssm_readonly_access_policy_arn = "arn:aws:iam::009203151042:policy/obi_SSMBastionUserAccess"

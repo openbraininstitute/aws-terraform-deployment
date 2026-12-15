@@ -187,6 +187,9 @@ pcs_large_instance_type = "hpc7a.96xlarge"
 pcs_large_enable_efa    = true
 pcs_slurm_version       = "26.05"
 
+# HPC On-Demand vCPU quota (L-F7808C92) is 1920 = 10 x hpc7a.96xlarge (192 vCPU)
+pcs_large_nodes_max_instance_count = 10
+
 create_nas_backup_user         = true
 backup_s3_buckets              = ["entitycore-data-staging"] # placeholder for now
 ssm_readonly_access_policy_arn = "arn:aws:iam::992382665735:policy/obi_SSMBastionUserAccess"

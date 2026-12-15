@@ -1023,7 +1023,7 @@ module "launch_system" {
   pcs_nat_gateway_id                 = data.terraform_remote_state.common.outputs.nat_gateway_id
   pcs_cidr_block                     = "10.0.36.0/24"
   pcs_fsx_scratch_s3_bucket_name     = "obi-pcs-scratch-fsx-${local.suffix}"
-  pcs_large_nodes_max_instance_count = 20
+  pcs_large_nodes_max_instance_count = var.pcs_large_nodes_max_instance_count
   pcs_large_instance_type            = var.pcs_large_instance_type
   pcs_large_enable_efa               = var.pcs_large_enable_efa
   pcs_large_alternate_node_types     = [] # no alternates since we are using `hpc7a.96xlarge`
