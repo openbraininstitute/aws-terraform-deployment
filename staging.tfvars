@@ -147,7 +147,7 @@ keycloak_client_id         = "core-webapp-cell-b-azure-staging"
 
 # launch-system configuration
 launch_system_base_image_url = "985539765147.dkr.ecr.us-east-1.amazonaws.com/launch-system"
-launch_system_tag            = "2026.10.10"
+launch_system_tag            = "2026.12.0"
 launch_system_api_task_size = {
   cpu    = 512
   memory = 1024
