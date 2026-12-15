@@ -82,6 +82,11 @@ variable "keycloak_ecs_service_name" {
   type = string
 }
 
+variable "keycloak_features" {
+  type        = string
+  description = "Comma-separated Keycloak features to enable (KC_FEATURES)"
+}
+
 variable "keycloak_container_image_url" {
   type        = string
   description = "Docker image URL for the Keycloak container"

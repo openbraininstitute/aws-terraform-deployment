@@ -132,6 +132,10 @@ resource "aws_ecs_task_definition" "sbo_keycloak_task" {
           name  = "KC_LOG_LEVEL"
           value = "INFO"
         },
+        {
+          name  = "KC_FEATURES"
+          value = var.keycloak_features
+        },
       ]
       secrets = [
         {
