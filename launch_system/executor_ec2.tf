@@ -5,6 +5,12 @@ resource "aws_iam_role_policy_attachment" "executor_cpu_instance_ec2" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonEC2ContainerServiceforEC2Role"
 }
 
+locals {
+  # Prioritized ASG instance types, all 16 vCPU / 64 GiB; skip m5a (measured ~3x slower NEURON
+  # solve than m6a). Shared with compute_cell_definitions.tf, which reports them to clients.
+  executor_cpu_ec2_instance_types = ["m8a.4xlarge", "m7a.4xlarge", "m6a.4xlarge"]
+}
+
 resource "aws_launch_template" "executor_cpu" {
   name_prefix            = "launch_system_executor_cpu"
   image_id               = var.amazon_linux_ecs_ami_id
@@ -127,17 +133,11 @@ resource "aws_autoscaling_group" "executor_cpu" {
         version            = aws_launch_template.executor_cpu.latest_version
       }
 
-      # All 16 vCPU / 64 GiB; skip m5a (measured ~3x slower NEURON solve than m6a).
-      override {
-        instance_type = "m8a.4xlarge"
-      }
-
-      override {
-        instance_type = "m7a.4xlarge"
-      }
-
-      override {
-        instance_type = "m6a.4xlarge"
+      dynamic "override" {
+        for_each = local.executor_cpu_ec2_instance_types
+        content {
+          instance_type = override.value
+        }
       }
     }
   }

@@ -1,7 +1,96 @@
 # All compute cell definitions in one place
 
+# Hardware of every instance type behind the cell_a executors and PCS partitions, read from AWS
+# so the specs launch-system reports to clients (GET /compute-cells) cannot drift.
+data "aws_ec2_instance_type" "compute_cell" {
+  for_each = toset(concat(
+    [local.pcs_small_instance_type, var.pcs_large_instance_type],
+    var.pcs_large_alternate_node_types,
+    local.executor_cpu_ec2_instance_types,
+    local.executor_gpu_instance_types,
+  ))
+
+  instance_type = each.value
+}
+
 locals {
   slurmrestd_endpoint = [for e in awscc_pcs_cluster.cluster.endpoints : e if e.type == "SLURMRESTD"][0]
+
+  # Optional, informational keys of the compute cell definitions (instance_specs,
+  # storage, partition_specs, timelimit): launch-system reports them to clients
+  # and older releases ignore them.
+  compute_cell_instance_specs = {
+    for name, t in data.aws_ec2_instance_type.compute_cell : name => {
+      instance_type = name
+      vcpus         = t.default_vcpus
+      cores         = t.default_cores
+      memory        = t.memory_size / 1024 # GiB
+      efa           = t.efa_supported
+      gpus = [
+        for g in t.gpus : {
+          manufacturer = g.manufacturer
+          name         = g.name
+          count        = g.count
+          memory       = g.memory_size / 1024 # GiB per GPU
+        }
+      ]
+    }
+  }
+
+  # GiB a Slurm job can use on a node: instance memory minus MemSpecLimit, rounded down.
+  compute_cell_usable_memory = {
+    for name, t in data.aws_ec2_instance_type.compute_cell :
+    name => floor((t.memory_size - local.pcs_mem_spec_limit_mib) / 1024 * 100) / 100
+  }
+
+  pcs_partition_specs = merge(
+    {
+      (awscc_pcs_queue.pcs_queue_small.name) = merge(
+        local.compute_cell_instance_specs[local.pcs_small_instance_type],
+        {
+          usable_memory = local.compute_cell_usable_memory[local.pcs_small_instance_type]
+          max_instances = local.pcs_small_max_instance_count
+        },
+      )
+      (awscc_pcs_queue.pcs_queue_large.name) = merge(
+        local.compute_cell_instance_specs[var.pcs_large_instance_type],
+        {
+          usable_memory = local.compute_cell_usable_memory[var.pcs_large_instance_type]
+          max_instances = var.pcs_large_nodes_max_instance_count
+        },
+      )
+    },
+    {
+      for k, q in awscc_pcs_queue.pcs_queue_large_fallback : q.name => merge(
+        local.compute_cell_instance_specs[local.large_fallback_map[k]],
+        {
+          usable_memory = local.compute_cell_usable_memory[local.large_fallback_map[k]]
+          max_instances = local.pcs_large_fallback_max_instance_count
+        },
+      )
+    },
+  )
+
+  executor_cpu_ec2_instance_specs = [
+    for t in local.executor_cpu_ec2_instance_types : local.compute_cell_instance_specs[t]
+  ]
+  executor_gpu_instance_specs = [
+    for t in local.executor_gpu_instance_types : local.compute_cell_instance_specs[t]
+  ]
+
+  # Seconds. The defaults are the values the orchestrator falls back to today
+  # (DEFAULT_ECS_TASK_TIMEOUT and ORCHESTRATOR_CLUSTER_TASK_MAXIMUM_RUNTIME), so declaring them
+  # changes no behavior. No max is set: requests stay uncapped.
+  machine_executor_timelimit = { default = 600, max = null }
+  cluster_timelimit          = { default = var.cluster_task_maximum_runtime, max = null }
+
+  # GiB of host storage shared by the tasks of a CPU host (ECS-on-EC2 and Managed Instances).
+  # Not set for Fargate, whose limits launch-system fixes, nor for GPU Managed Instances, whose
+  # capacity provider leaves the volume size to AWS.
+  executor_cpu_host_storage = {
+    default = var.executor_cpu_volume_size_gib
+    max     = var.executor_cpu_volume_size_gib
+  }
 
   executor_untrusted_subnet_ids = [
     aws_subnet.untrusted_a.id,
@@ -32,6 +121,8 @@ locals {
             subnets         = local.executor_untrusted_subnet_ids
             security_groups = [aws_security_group.executor.id]
             task_family     = aws_ecs_task_definition.default_executor.family
+
+            timelimit = local.machine_executor_timelimit
           },
           {
             vcpu_min   = 1
@@ -47,6 +138,8 @@ locals {
             subnets         = local.executor_untrusted_subnet_ids
             security_groups = [aws_security_group.executor.id]
             task_family     = aws_ecs_task_definition.inait_executor.family
+
+            timelimit = local.machine_executor_timelimit
           },
           {
             vcpu_min   = 1
@@ -62,6 +155,8 @@ locals {
             subnets         = local.executor_untrusted_subnet_ids
             security_groups = [aws_security_group.executor.id]
             task_family     = aws_ecs_task_definition.python_3_12_openmpi5_neuron9_neurodamus_executor.family
+
+            timelimit = local.machine_executor_timelimit
           },
           # CPU Managed Instances (original path: local-cache hostPath only).
           {
@@ -80,6 +175,9 @@ locals {
             subnets         = local.executor_untrusted_subnet_ids
             security_groups = [aws_security_group.executor.id]
             task_family     = aws_ecs_task_definition.default_executor_managed.family
+
+            timelimit = local.machine_executor_timelimit
+            storage   = local.executor_cpu_host_storage
           },
           {
             vcpu_min   = 1
@@ -97,6 +195,9 @@ locals {
             subnets         = local.executor_untrusted_subnet_ids
             security_groups = [aws_security_group.executor.id]
             task_family     = aws_ecs_task_definition.inait_executor_managed.family
+
+            timelimit = local.machine_executor_timelimit
+            storage   = local.executor_cpu_host_storage
           },
           {
             vcpu_min   = 1
@@ -114,6 +215,9 @@ locals {
             subnets         = local.executor_untrusted_subnet_ids
             security_groups = [aws_security_group.executor.id]
             task_family     = aws_ecs_task_definition.python_3_12_openmpi5_neuron9_neurodamus_executor_managed.family
+
+            timelimit = local.machine_executor_timelimit
+            storage   = local.executor_cpu_host_storage
           },
           # CPU ECS-on-EC2 ASG (additional: premounted EFS + shared/local caches, binpack).
           # Unpinned requests still prefer Fargate when multiple placements exist.
@@ -137,6 +241,10 @@ locals {
             subnets         = local.executor_untrusted_subnet_ids
             security_groups = [aws_security_group.executor.id]
             task_family     = aws_ecs_task_definition.default_executor_ec2.family
+
+            timelimit      = local.machine_executor_timelimit
+            storage        = local.executor_cpu_host_storage
+            instance_specs = local.executor_cpu_ec2_instance_specs
           },
           {
             vcpu_min   = 1
@@ -154,6 +262,10 @@ locals {
             subnets         = local.executor_untrusted_subnet_ids
             security_groups = [aws_security_group.executor.id]
             task_family     = aws_ecs_task_definition.inait_executor_ec2.family
+
+            timelimit      = local.machine_executor_timelimit
+            storage        = local.executor_cpu_host_storage
+            instance_specs = local.executor_cpu_ec2_instance_specs
           },
           {
             vcpu_min   = 1
@@ -171,6 +283,10 @@ locals {
             subnets         = local.executor_untrusted_subnet_ids
             security_groups = [aws_security_group.executor.id]
             task_family     = aws_ecs_task_definition.python_3_12_openmpi5_neuron9_neurodamus_executor_ec2.family
+
+            timelimit      = local.machine_executor_timelimit
+            storage        = local.executor_cpu_host_storage
+            instance_specs = local.executor_cpu_ec2_instance_specs
           },
           # GPU Managed Instances.
           {
@@ -188,6 +304,9 @@ locals {
             subnets         = local.executor_untrusted_subnet_ids
             security_groups = [aws_security_group.executor.id]
             task_family     = aws_ecs_task_definition.python_3_12_compiler_cuda_12_8_executor.family
+
+            timelimit      = local.machine_executor_timelimit
+            instance_specs = local.executor_gpu_instance_specs
           },
         ]
 
@@ -206,6 +325,8 @@ locals {
             #large = concat([awscc_pcs_queue.pcs_queue_large.name],
             #[for k, q in awscc_pcs_queue.pcs_queue_large_fallback : q.name])
           }
+          partition_specs = local.pcs_partition_specs
+          timelimit       = local.cluster_timelimit
         }
       }
     }
