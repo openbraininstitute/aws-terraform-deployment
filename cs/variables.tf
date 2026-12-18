@@ -74,6 +74,12 @@ variable "keycloak_container_image_url" {
   description = "Docker image URL for the Keycloak container"
 }
 
+variable "keycloak_features" {
+  type        = string
+  description = "Comma-separated Keycloak features to enable (KC_FEATURES). Empty leaves KC_FEATURES unset."
+  default     = ""
+}
+
 variable "keycloak_task_size" {
   type = object({
     cpu    = number
