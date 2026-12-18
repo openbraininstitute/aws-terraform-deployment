@@ -102,6 +102,8 @@ keycloak_db_instance_class = "db.t4g.micro"
 
 keycloak_container_image_url = "quay.io/keycloak/keycloak:26.8.3"
 
+keycloak_features = "cimd"
+
 keycloak_task_size = {
   cpu    = 1024
   memory = 2048

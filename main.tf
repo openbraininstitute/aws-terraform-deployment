@@ -135,6 +135,7 @@ module "cs" {
   keycloak_admin_cert_arn      = data.terraform_remote_state.common.outputs.keycloak_admin_cert_arn
   keycloak_task_size           = var.keycloak_task_size
   keycloak_container_image_url = var.keycloak_container_image_url
+  keycloak_features            = var.keycloak_features
 
   keycloak_allowed_source_ip_cidr_blocks       = ["0.0.0.0/0"]
   keycloak_admin_allowed_source_ip_cidr_blocks = ["${module.bastion_host.bastion_instance_private_ip}/32"]
