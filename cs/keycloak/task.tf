@@ -12,7 +12,7 @@ resource "aws_ecs_task_definition" "sbo_keycloak_task" {
   container_definitions = jsonencode([
     {
       name      = "keycloak-container"
-      image     = "quay.io/keycloak/keycloak:26.5.7"
+      image     = var.keycloak_container_image_url
       cpu       = var.keycloak_task_size.cpu
       memory    = var.keycloak_task_size.memory
       command   = ["start", "--spi-events-listener-jboss-logging-success-level=info", "--spi-events-listener-jboss-logging-error-level=error"]
@@ -42,7 +42,7 @@ resource "aws_ecs_task_definition" "sbo_keycloak_task" {
           "CMD-SHELL",
           "[ -f /tmp/HealthCheck.java ] || echo 'public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { java.net.URI uri = java.net.URI.create(args[0]); System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)uri.toURL().openConnection()).getResponseCode() ? 0 : 1); } }' > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:${var.keycloak_management_port}/auth/health/ready"
         ]
-        interval    = 10
+        interval    = 30
         timeout     = 5
         startPeriod = 90
         retries     = 3
@@ -131,6 +131,10 @@ resource "aws_ecs_task_definition" "sbo_keycloak_task" {
         {
           name  = "KC_LOG_LEVEL"
           value = "INFO"
+        },
+        {
+          name  = "KC_FEATURES"
+          value = var.keycloak_features
         },
       ]
       secrets = [

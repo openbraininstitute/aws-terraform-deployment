@@ -1,7 +1,22 @@
+# thumbnail_generation_api: count added (staging and production only); keep the running service
+moved {
+  from = module.thumbnail_generation_api
+  to   = module.thumbnail_generation_api[0]
+}
+
 # Remove count from launch_system module
 moved {
   from = module.launch_system[0]
   to   = module.launch_system
+}
+
+# Add count to research_agent module (prod-ai#142) - without this, the
+# resources are planned as destroy+recreate at the new [0]-indexed
+# address, which makes their attributes unknown-until-apply and breaks
+# ml/agent.tf's own count expression that reads them.
+moved {
+  from = module.research_agent
+  to   = module.research_agent[0]
 }
 
 # Merge launch_system_network into launch_system

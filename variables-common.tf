@@ -141,7 +141,9 @@ variable "small_scale_simulator_batch_workers" {
     num_workers_per_task = number
     queues               = list(string)
     max_worker_tasks     = number
-    capacity_provider    = string # Valid values: FARGATE, FARGATE_SPOT
+    capacity_provider    = string           # Valid values: FARGATE, FARGATE_SPOT
+    ephemeral_storage    = optional(number) # GiB, 21 to 200. Fargate's 20 GiB when not set
+    max_idle_time        = optional(number) # Seconds a single worker waits for a job before it exits
   }))
 
   description = "Map of batch worker configurations. Each key represents an on-demand worker auto-provisioned based on CloudWatch job queue length metrics."
@@ -218,6 +220,17 @@ variable "notebook_service_docker_image_url" {
   description = "Docker image for the notebook service"
 }
 
+variable "research_agent_docker_image_url" {
+  type        = string
+  description = "Docker image for the research agent AgentCore Runtime. Unused (and harmless) when research_agent_enabled is false."
+  default     = ""
+}
+
+variable "research_agent_enabled" {
+  type        = bool
+  description = "Whether the research agent is live in this environment at all - gates both provisioning the research_agent Terraform module (Runtime, IAM, Memory, subnets) and neuroagent-ts's own MCP tools/endpoints for it. Set explicitly per environment (prod-ai#142) - false in production until Bedrock model access/Marketplace subscription is sorted there."
+}
+
 variable "notebook_service_aws_accounting_enabled" {
   type        = bool
   description = "Should accounting be enabled in the notebook service in aws?"
@@ -238,6 +251,11 @@ variable "notebook_service_azure_storage_account" {
 variable "keycloak_db_instance_class" {
   type        = string
   description = "RDS instance class for the Keycloak database"
+}
+
+variable "keycloak_container_image_url" {
+  type        = string
+  description = "Docker image URL for the Keycloak container"
 }
 
 variable "keycloak_task_size" {
@@ -333,15 +351,107 @@ variable "entitycore_svc_image_url" {
 }
 
 
+### logbook ###
+variable "logbook_enabled" {
+  type        = bool
+  description = "Turns the logbook server on; needs the common secret logbook_service_secrets_arn first."
+  default     = false
+}
+
+variable "logbook_svc_image_url" {
+  type        = string
+  description = "Image URL for the logbook server (linux/arm64)."
+  default     = ""
+}
+
+variable "logbook_router_image_url" {
+  type        = string
+  description = "Image URL for the logbook page router; must match the logbook_svc_image_url version."
+  default     = ""
+}
+
+variable "logbook_svc_task_size" {
+  type = object({
+    cpu    = any
+    memory = any
+  })
+  description = "CPU and memory limit for ECS task (number or string format) for the logbook server"
+  # 1 vCPU for the event loop and one Yjs worker; 2 GB for the worst page, queued merges and open pages.
+  default = {
+    cpu    = 1024
+    memory = 2048
+  }
+}
+
+variable "logbook_svc_desired_count" {
+  type        = number
+  description = "Fewest logbook server tasks, the autoscaling floor."
+  default     = 1
+}
+
+variable "logbook_svc_max_count" {
+  type        = number
+  description = "Most logbook server tasks autoscaling may run, at most 8."
+  default     = 1
+}
+
+variable "logbook_svc_scale_out_busy_pct" {
+  type        = number
+  description = "Average busy share (loop.busy.pct, 0 to 100) that adds a logbook server task after 30 s."
+  default     = 60 # a starting guess: set the real one from a load test on one task
+}
+
+variable "logbook_svc_scale_in_busy_pct" {
+  type        = number
+  description = "Average busy share that removes a logbook server task after 15 minutes; under half the scale-out level."
+  default     = 25
+}
+
+variable "logbook_svc_hand_off_busy_pct" {
+  type        = number
+  description = "Server env COLLABORATION_HAND_OFF_BUSY_PCT: one task's busy share at which it moves pages to other tasks (0 never)."
+  default     = 85 # above the scale-out level, so adding a task comes first
+}
+
+variable "logbook_svc_shed_loop_delay_ms" {
+  type        = number
+  description = "Server env COLLABORATION_SHED_LOOP_DELAY_MS: event loop delay (ms) at which a task turns new work away (0 never)."
+  default     = 200
+}
+
+variable "logbook_db_connections_high_threshold" {
+  type        = number
+  description = "Logbook database connection alarm level, about 80 % of the class's max_connections; change it with the class."
+  default     = 60
+}
+
+variable "logbook_db_instance_class" {
+  type        = string
+  description = "RDS instance class for the logbook database"
+  default     = "db.t4g.micro"
+}
+
+variable "logbook_redis_node_type" {
+  type        = string
+  description = "ElastiCache node type for the logbook Redis (relay and caches, no stored data)"
+  default     = "cache.t4g.micro"
+}
+
 variable "thumbnail_generation_api_docker_image_url" {
   type        = string
-  description = "Docker image for the thumbnail generation api"
+  description = "Docker image for the thumbnail generation api (staging and production only)"
+  default     = null
   sensitive   = false
 }
 
-variable "obi_one_v2_docker_image_url" {
+variable "obi_one_v2_base_image_url" {
   type        = string
-  description = "Docker image URL for obi-one service."
+  description = "Docker image repository URL for obi-one (without tag)."
+}
+
+variable "obi_one_v2_tag" {
+  type        = string
+  description = "Docker image tag for obi-one. Also used as the second half of the neurodamus executor tag."
 }
 
 variable "obi_one_v2_ec2_instance_type" {
@@ -358,10 +468,9 @@ variable "obi_one_v2_ec2_root_volume_size" {
 
     Setting it also gives the task a writable scratch directory on that volume, used as its
     TMPDIR, which is what bounds the largest circuit obi-one can stage from a private project.
-    Environments left at null are unaffected: the launch template and task definition are
-    unchanged, so there is no plan diff and no instance replacement.
+    No default, so every environment sets it explicitly; null keeps the launch template and
+    task definition unchanged.
   EOT
-  default     = null
 }
 
 variable "obi_one_v2_ecs_task_size" {
@@ -405,6 +514,16 @@ variable "keycloak_client_id" {
 
 
 ### launch-system ###
+
+variable "launch_system_base_image_url" {
+  type        = string
+  description = "Docker image repository base URL for launch-system (without image name or tag)."
+}
+
+variable "launch_system_tag" {
+  type        = string
+  description = "Image tag for launch-system services. Neurodamus uses this plus obi_one_v2_tag."
+}
 
 variable "launch_system_api_task_size" {
   type = object({
@@ -519,6 +638,11 @@ variable "pcs_ami" {
   type = string
 }
 
+variable "pcs_slurm_version" {
+  description = "Slurm major version of the PCS cluster controller; pcs_ami must contain a compatible Slurm (see launch_system/pcs.tf)"
+  type        = string
+}
+
 variable "pcs_large_instance_type" {
   description = "EC2 instance type for the large PCS compute node group"
   type        = string
@@ -527,6 +651,11 @@ variable "pcs_large_instance_type" {
 variable "pcs_large_enable_efa" {
   description = "Whether to use the EFA-enabled launch template for the large PCS node group"
   type        = bool
+}
+
+variable "pcs_large_nodes_max_instance_count" {
+  description = "Max nodes in the large PCS node group; keep max * vCPUs of pcs_large_instance_type within the account EC2 On-Demand HPC vCPU quota (L-F7808C92), else PCS scale-ups fail with VcpuLimitExceeded. PCS cluster size SMALL caps all node groups at 32 instances in total"
+  type        = number
 }
 variable "datasync_target_account" {
   type        = string
@@ -570,4 +699,10 @@ variable "nas_backup_secret_arns" {
 variable "databases_to_backup_arns" {
   type        = list(string)
   description = "ARNs for the databases that need to be backed up"
+}
+
+variable "teams_delivery_failure_alert_email" {
+  type        = string
+  description = "Email address notified when a message to Teams fails to be delivered. No alarms are created when null"
+  default     = null
 }

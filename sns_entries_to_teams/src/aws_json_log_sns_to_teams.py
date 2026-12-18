@@ -11,6 +11,8 @@ from typing import Any, Dict, List, Optional
 TEAMS_WEBHOOK_SECRET_NAME: str = 'TEAMS_WEBHOOK_SECRET_NAME'
 TEAMS_WEBHOOK_SECRET_KEY_IMPORTANT_MESSAGES: str = 'TEAMS_WEBHOOK_SECRET_KEY'
 TEAMS_WEBHOOK_SECRET_KEY_UNIMPORTANT_MESSAGES: str = 'TEAMS_WEBHOOK_SECRET_KEY_UNIMPORTANT'
+DELIVERY_METRIC_NAMESPACE: str = 'TeamsDelivery'
+DELIVERY_FAILURE_METRIC_NAME: str = 'DeliveryFailures'
 
 
 
@@ -18,6 +20,22 @@ logger: logging.Logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
 secrets_client = boto3.client('secretsmanager')
+
+
+def report_delivery_failure() -> None:
+    """Emit a CloudWatch metric so that an alarm can notify about failed deliveries."""
+    try:
+        boto3.client('cloudwatch').put_metric_data(
+            Namespace=DELIVERY_METRIC_NAMESPACE,
+            MetricData=[{
+                'MetricName': DELIVERY_FAILURE_METRIC_NAME,
+                'Dimensions': [{'Name': 'Source', 'Value': os.environ.get('UNIQUE_SHORT_NAME', 'unknown')}],
+                'Value': 1,
+                'Unit': 'Count',
+            }],
+        )
+    except Exception:
+        logger.exception("Failed to report the delivery failure metric")
 
 
 def get_secret_by_name_and_key(env_var_with_name: str, env_var_with_key: str) -> str:
@@ -199,6 +217,7 @@ def generic_handle_eventbridge_event_with_single_channel(event: Dict[str, Any]) 
     
     except Exception as e:
         logger.error("Unhandled error in lambda_handler: %s", e, exc_info=True)
+        report_delivery_failure()
         return {"statusCode": 500, "body": "Failed to process SNS messages."}
 
 
@@ -245,6 +264,7 @@ def handle_log_event(event: Dict[str, Any], _) -> Dict[str, Any]:
     
     except Exception as e:
         logger.error("Unhandled error in lambda_handler: %s", e, exc_info=True)
+        report_delivery_failure()
         return {"statusCode": 500, "body": "Failed to process SNS messages."}
 
 def send_to_teams(message: str, webhook_url: str) -> None:

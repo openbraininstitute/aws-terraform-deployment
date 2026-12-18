@@ -4,12 +4,12 @@ cell_svc_bucket_name                      = "sbo-cell-svc-perf-test-staging"
 nexus_obp_bucket_name                     = "nexus-obp-production-staging-test"
 nexus_ship_bucket_name                    = "nexus-ship-production-staging-test"
 nexus_openscience_bucket_name             = "nexus-openscience-production-staging-test"
-virtual_lab_manager_docker_image_url      = "public.ecr.aws/openbraininstitute/virtual-lab-api:2026.10.14.2"
-thumbnail_generation_api_docker_image_url = "public.ecr.aws/openbraininstitute/thumbnail-generation-api:2026.10.21.1"
+virtual_lab_manager_docker_image_url      = "public.ecr.aws/openbraininstitute/virtual-lab-api:2026.12.11.1"
+thumbnail_generation_api_docker_image_url = "public.ecr.aws/openbraininstitute/thumbnail-generation-api:2026.12.10.2"
 cell_svc_docker_image_url                 = "public.ecr.aws/openbraininstitute/sonata-cell-position:2026.9.2"
-accounting_svc_docker_image_url           = "public.ecr.aws/openbraininstitute/accounting-service:2026.10.0"
+accounting_svc_docker_image_url           = "public.ecr.aws/openbraininstitute/accounting-service:2026.12.1"
 jupyterhub_ec2_type                       = "c7i.large"
-notebook_service_docker_image_url         = "985539765147.dkr.ecr.us-east-1.amazonaws.com/notebook-service:2026.10.21-2"
+notebook_service_docker_image_url         = "985539765147.dkr.ecr.us-east-1.amazonaws.com/notebook-service:2026.12.11-1"
 notebook_service_bucket_name              = "obi-notebook-service-statistics-staging"
 notebook_service_aws_k8s_thread_enabled   = true
 notebook_service_azure_k8s_thread_enabled = false
@@ -20,14 +20,15 @@ notebook_service_azure_storage_account    = "obijupstoragestag"
 keycloak_sbo_realm_url = "https://staging.cell-a.openbraininstitute.org/auth/realms/SBO"
 keycloak_url_with_auth = "https://staging.cell-a.openbraininstitute.org/auth/"
 
-neuroagent_typescript_docker_image_url = "985539765147.dkr.ecr.us-east-1.amazonaws.com/neuroagent:neuroagent-ts-v0.1.32"
+neuroagent_typescript_docker_image_url = "985539765147.dkr.ecr.us-east-1.amazonaws.com/neuroagent:neuroagent-ts-v0.6.3"
 ml_neuroagent_typescript_bucket_name   = "ml-neuroagent-typescript-staging"
 ml_typescript_subnet_a_cidr            = "10.0.9.0/24"
 ml_typescript_subnet_b_cidr            = "10.0.7.0/24"
 grading_service_docker_image_url       = "985539765147.dkr.ecr.us-east-1.amazonaws.com/grading-service:staging"
+research_agent_docker_image_url        = "985539765147.dkr.ecr.us-east-1.amazonaws.com/research-agent:v0.6.3"
 
-small_scale_simulator_api_docker_image_url    = "public.ecr.aws/openbraininstitute/single-cell-simulator:api-2026.10.23.1"
-small_scale_simulator_worker_docker_image_url = "public.ecr.aws/openbraininstitute/single-cell-simulator:worker-2026.10.23.1"
+small_scale_simulator_api_docker_image_url    = "public.ecr.aws/openbraininstitute/single-cell-simulator:api-2026.12.16.1"
+small_scale_simulator_worker_docker_image_url = "public.ecr.aws/openbraininstitute/single-cell-simulator:worker-2026.12.16.1"
 small_scale_simulator_api_task_size = {
   cpu    = 256
   memory = 512
@@ -74,15 +75,17 @@ small_scale_simulator_batch_workers = {
     max_worker_tasks     = 4
     capacity_provider    = "FARGATE_SPOT"
   }
-  mesh_skeletonization = {
+  "4cpu-16gb" = {
     task_size = {
-      cpu    = 16384
-      memory = 32768
+      cpu    = 4096
+      memory = 16384
     }
     num_workers_per_task = 1
-    queues               = ["mesh_skeletonization"]
-    max_worker_tasks     = 8
+    queues               = ["4cpu-16gb"]
+    max_worker_tasks     = 2
     capacity_provider    = "FARGATE_SPOT"
+    ephemeral_storage    = 100
+    max_idle_time        = 120
   }
 }
 
@@ -96,6 +99,8 @@ virtual_lab_manager_task_size = {
 multiple_vlabs_allowed_user_id = "16588c8b-ec88-4a49-a413-a0bb3a7b8541"
 
 keycloak_db_instance_class = "db.t4g.micro"
+
+keycloak_container_image_url = "quay.io/keycloak/keycloak:26.8.3"
 
 keycloak_task_size = {
   cpu    = 1024
@@ -119,15 +124,16 @@ entitycore_svc_aws_s3_internal_region    = "us-east-1"
 entitycore_svc_aws_s3_open_bucket        = "openbluebrain"
 entitycore_svc_aws_s3_open_region        = "us-west-2"
 entitycore_svc_s3_bucket_allowed_origins = ["*"]
-entitycore_svc_image_url                 = "public.ecr.aws/openbraininstitute/entitycore:2026.10.10"
+entitycore_svc_image_url                 = "public.ecr.aws/openbraininstitute/entitycore:2026.12.6"
 entitycore_svc_task_size = {
   cpu    = 1024
   memory = 4096
 }
 
-obi_one_v2_docker_image_url     = "985539765147.dkr.ecr.us-east-1.amazonaws.com/obi-one:2026.10.21"
-obi_one_v2_ec2_instance_type    = "t3.medium" # vCPUs: 2, Memory: 4 GiB
-obi_one_v2_ec2_root_volume_size = 200         # GiB; holds images, the S3 mount cache and staged circuits
+obi_one_v2_base_image_url       = "985539765147.dkr.ecr.us-east-1.amazonaws.com/obi-one"
+obi_one_v2_tag                  = "2026.12.13"
+obi_one_v2_ec2_instance_type    = "t4g.medium" # vCPUs: 2, Memory: 4 GiB
+obi_one_v2_ec2_root_volume_size = 50           # GiB; holds images, the S3 mount cache and staged circuits
 obi_one_v2_ecs_task_size = {
   cpu    = 2048
   memory = 3584
@@ -140,6 +146,8 @@ keycloak_client_uuid       = "a40fd6ea-79f8-4212-b087-45c75e4703a4"
 keycloak_client_id         = "core-webapp-cell-b-azure-staging"
 
 # launch-system configuration
+launch_system_base_image_url = "985539765147.dkr.ecr.us-east-1.amazonaws.com/launch-system"
+launch_system_tag            = "2026.12.1"
 launch_system_api_task_size = {
   cpu    = 512
   memory = 1024
@@ -174,12 +182,32 @@ azure_nfs_internal_public_data_path = "/obibatchnfsstg/publicdata"
 resource_provisioner_container_hash = "1837363b2413d5e7cfd8c7a859ba4b3cd35c685acd4240f70101364aaaeee0b8"
 resource_provisioner_container_uri  = "985539765147.dkr.ecr.us-east-1.amazonaws.com/hpc-resource-provisioner:0.5.13.dev8"
 
-pcs_ami                 = "ami-034694bf0c2efba6a"
+pcs_ami                 = "ami-03918c6c5447c37b2" # neurodamus 4.4.4, libsonata 0.3.1, Slurm 26.05, PCS agent 1.6.0
 pcs_large_instance_type = "hpc7a.96xlarge"
 pcs_large_enable_efa    = true
+pcs_slurm_version       = "26.05"
+
+# HPC On-Demand vCPU quota (L-F7808C92) is 1920 = 10 x hpc7a.96xlarge (192 vCPU)
+pcs_large_nodes_max_instance_count = 10
 
 create_nas_backup_user         = true
 backup_s3_buckets              = ["entitycore-data-staging"] # placeholder for now
 ssm_readonly_access_policy_arn = "arn:aws:iam::992382665735:policy/obi_SSMBastionUserAccess"
 nas_backup_secret_arns         = ["arn:aws:secretsmanager:us-east-1:992382665735:secret:accounting_database_readonly_secret-hTpBh0"]
 databases_to_backup_arns       = ["arn:aws:rds:us-east-1:992382665735:db:accounting"]
+
+research_agent_enabled = true
+
+# --- logbook server: STAGING values ---
+# On: needs the common secret and the ECR pull permission for role logbook_service.
+logbook_enabled           = true
+logbook_svc_image_url     = "985539765147.dkr.ecr.us-east-1.amazonaws.com/logbook-server:2026.12.10.2"
+logbook_router_image_url  = "985539765147.dkr.ecr.us-east-1.amazonaws.com/logbook-router:2026.12.10.2" # same version as the server
+logbook_svc_desired_count = 1                                                                          # one task is enough to test; use 2 to test the Redis relay between tasks
+logbook_svc_max_count     = 2                                                                          # one extra task, enough to watch a scale-out
+# Limit: about 80 connections, so at most 2 tasks (a deploy holds 58). Upgrade: db.t4g.small for up to 6.
+logbook_db_instance_class             = "db.t4g.micro"
+logbook_db_connections_high_threshold = 64                # about 80 % of the 80 connections
+logbook_redis_node_type               = "cache.t4g.micro" # 0.5 GB: transient relay messages and small cache keys only
+# Must match the STAGING Azure Application Gateway subnets.
+azure_appgw_cidr_blocks = ["10.102.1.64/27", "10.102.1.96/27"]

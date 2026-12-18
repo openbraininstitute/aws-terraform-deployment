@@ -221,11 +221,15 @@ resource "aws_ecs_task_definition" "virtual_lab_manager_ecs_definition" {
         },
         {
           name  = "DISCOUNT_MONTHLY_ID"
-          value = "monthly_promotion_2nd_year"
+          value = "monthly_promotion_2027"
         },
         {
           name  = "DISCOUNT_YEARLY_ID"
-          value = "yearly_promotion_2nd_year"
+          value = "yearly_promotion_2027"
+        },
+        {
+          name  = "DISCOUNT_END_AT"
+          value = "2027-12-31T23:59:59Z"
         },
         {
           name  = "ENABLE_WELCOME_BONUS"
@@ -236,8 +240,8 @@ resource "aws_ecs_task_definition" "virtual_lab_manager_ecs_definition" {
           value = "100"
         },
         {
-          name  = "MAX_PROJECTS_NUMBER"
-          value = "40"
+          name  = "MAX_PROJECTS_PER_VIRTUAL_LAB"
+          value = "100"
         },
         {
           name  = "MULTIPLE_VLABS_ALLOWED_USER_ID"

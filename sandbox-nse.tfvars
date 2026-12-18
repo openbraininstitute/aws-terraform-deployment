@@ -5,7 +5,6 @@ nexus_obp_bucket_name                     = "nexus-obp-sandbox-nse-test"
 nexus_ship_bucket_name                    = "nexus-ship-sandbox-nse-test"
 nexus_openscience_bucket_name             = "nexus-openscience-sandbox-nse-test"
 virtual_lab_manager_docker_image_url      = "public.ecr.aws/openbraininstitute/virtual-lab-api:20250226.1"
-thumbnail_generation_api_docker_image_url = "bluebrain/thumbnail-generation-api:latest"
 accounting_svc_docker_image_url           = "public.ecr.aws/openbraininstitute/accounting-service:latest"
 cell_svc_docker_image_url                 = "public.ecr.aws/openbraininstitute/sonata-cell-position:2025.5.0"
 grading_service_docker_image_url          = "985539765147.dkr.ecr.us-east-1.amazonaws.com/grading-service:latest"
@@ -82,8 +81,10 @@ entitycore_svc_task_size = {
   memory = 2048
 }
 
-obi_one_v2_docker_image_url  = "public.ecr.aws/openbraininstitute/obi-one:2025.10.4"
-obi_one_v2_ec2_instance_type = "t3.small" # vCPUs: 2, Memory: 2 GiB
+obi_one_v2_base_image_url       = "public.ecr.aws/openbraininstitute/obi-one"
+obi_one_v2_tag                  = "2025.10.4"
+obi_one_v2_ec2_instance_type    = "t3.small" # vCPUs: 2, Memory: 2 GiB
+obi_one_v2_ec2_root_volume_size = null
 obi_one_v2_ecs_task_size = {
   cpu    = 2048
   memory = 1536
@@ -99,6 +100,8 @@ core_web_app_stripe_publishable_key = "placeholder"
 core_web_app_in_azure_cidr_block = "10.102.1.0/27" # staging azure core web app aca range
 
 # launch-system configuration
+launch_system_base_image_url = "985539765147.dkr.ecr.us-east-1.amazonaws.com/launch-system"
+launch_system_tag            = "2026.10.10"
 launch_system_api_task_size = {
   cpu    = 512
   memory = 1024
@@ -137,6 +140,9 @@ resource_provisioner_container_uri                 = "985539765147.dkr.ecr.us-ea
 pcs_ami                 = "ami-0fa11a6354572d8b5"
 pcs_large_instance_type = "c5n.large" # 2 vCPUs, 5.3 GiB
 pcs_large_enable_efa    = false
+pcs_slurm_version       = "25.05" # not moved to 26.05 yet; first roll out a pcs_ami that contains Slurm 26.05
+
+pcs_large_nodes_max_instance_count = 10
 
 create_nas_backup_user         = false
 backup_s3_buckets              = []

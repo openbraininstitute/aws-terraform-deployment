@@ -64,6 +64,14 @@ locals {
   github_organisation = "openbraininstitute"
 
   webhook_secret_key_for_metrics_alerts = "metric_alerts"
+
+  obi_one_v2_docker_image_url = "${var.obi_one_v2_base_image_url}:${var.obi_one_v2_tag}"
+
+  launch_system_api_image_url              = "${var.launch_system_base_image_url}/api:${var.launch_system_tag}"
+  launch_system_orchestrator_image_url     = "${var.launch_system_base_image_url}/orchestrator:${var.launch_system_tag}"
+  launch_system_default_executor_image_url = "${var.launch_system_base_image_url}/runtimes/python3.12-compiler:${var.launch_system_tag}"
+  launch_system_neurodamus_image_url       = "${var.launch_system_base_image_url}/runtimes/python3.12-compiler-openmpi5-neuron9-neurodamus:${var.launch_system_tag}-${var.obi_one_v2_tag}"
+  launch_system_cuda_image_url             = "${var.launch_system_base_image_url}/runtimes/python3.12-compiler-cuda12.8:${var.launch_system_tag}"
 }
 
 data "aws_secretsmanager_secret_version" "core_webapp_secrets" {
@@ -122,10 +130,11 @@ module "cs" {
   db_instance_class              = var.keycloak_db_instance_class
   private_alb_https_listener_arn = local.private_alb_https_listener_arn
 
-  keycloak_secrets_arn    = local.keycloak_secrets_arn
-  keycloak_admin_hostname = data.terraform_remote_state.common.outputs.keycloak_admin_hostname
-  keycloak_admin_cert_arn = data.terraform_remote_state.common.outputs.keycloak_admin_cert_arn
-  keycloak_task_size      = var.keycloak_task_size
+  keycloak_secrets_arn         = local.keycloak_secrets_arn
+  keycloak_admin_hostname      = data.terraform_remote_state.common.outputs.keycloak_admin_hostname
+  keycloak_admin_cert_arn      = data.terraform_remote_state.common.outputs.keycloak_admin_cert_arn
+  keycloak_task_size           = var.keycloak_task_size
+  keycloak_container_image_url = var.keycloak_container_image_url
 
   keycloak_allowed_source_ip_cidr_blocks       = ["0.0.0.0/0"]
   keycloak_admin_allowed_source_ip_cidr_blocks = ["${module.bastion_host.bastion_instance_private_ip}/32"]
@@ -237,6 +246,11 @@ module "ml_typescript" {
   agent_alb_listener_rule_priority = var.ml_typescript_alb_listener_rule_priority
   agent_path_pattern               = var.ml_typescript_agent_path_pattern
   neuroagent_application_prefix    = "/api/agent-ts"
+
+  research_agent_enabled     = var.research_agent_enabled
+  research_agent_runtime_arn = var.research_agent_enabled ? module.research_agent[0].agent_runtime_arn : ""
+  research_agent_memory_id   = var.research_agent_enabled ? module.research_agent[0].memory_id : ""
+  research_agent_memory_arn  = var.research_agent_enabled ? module.research_agent[0].memory_arn : ""
 }
 
 # NOTE: The Nexus service has been fully decommissioned.
@@ -365,6 +379,54 @@ module "notebook_service" {
   jupyterhub_homedirs_efs_security_group_id = module.cs.jupyterhub_homedirs_efs_security_group_id
 
   azure_files_storage_account_name = var.notebook_service_azure_storage_account
+}
+
+module "research_agent" {
+  source = "./research_agent"
+
+  # No Bedrock model access/Marketplace subscription in production yet
+  # (prod-ai#142) - research_agent_enabled gates both this module's
+  # infra (Runtime, IAM, Memory, subnets) and neuroagent-ts's own MCP
+  # tools/endpoints for it, so the two can't drift out of sync.
+  count = var.research_agent_enabled ? 1 : 0
+
+  providers = {
+    aws = aws.research_agent
+  }
+
+  aws_region               = local.aws_region
+  vpc_id                   = local.vpc_id
+  internet_access_route_id = local.route_table_private_subnets_id
+
+  container_uri = var.research_agent_docker_image_url
+  model_id      = "us.anthropic.claude-opus-5-5"
+
+  notebook_service_url = "https://${local.cell_a_primary_domain}/api/notebook_service"
+  auth_manager_url     = "https://${local.cell_a_primary_domain}/api/auth-manager"
+
+  # Module defaults (10/8000/50000/15) were POC-era placeholders that
+  # would stop a run early regardless of how much budget_time was
+  # left. Now that fixed_reservation_credits decouples the upfront
+  # credit reservation from agent_max_total_tokens (researchagent#6 -
+  # without it, raising total_tokens this high would reserve an
+  # unrealistic amount of a project's budget on every single
+  # launch-research-run call), these are set to effectively-unbounded
+  # safety-net values - not realistic ceilings, just a backstop
+  # against a genuinely runaway loop.
+  agent_max_turns             = 1000000
+  agent_max_output_tokens     = 100000000
+  agent_max_total_tokens      = 100000000
+  agent_max_tool_calls        = 1000000
+  fixed_reservation_credits   = 200
+  default_budget_time_minutes = 480 # 8h - matches AgentCore's own max session lifetime on this compute type, so nothing beyond this can actually run anyway
+
+  accounting_base_url = "https://${local.cell_a_primary_domain}${var.accounting_svc_base_path}"
+  # No Price entry for the RESEARCH_AGENT subtype in accounting-service
+  # yet (prod-ai#138) - _report_accounting_usage's own try/except logs
+  # a warning and no-ops on that rather than failing the run, so this
+  # is safe to enable now ahead of that, to verify reservation/charge
+  # calls reach accounting-service at all before the real price lands.
+  accounting_disabled = false
 }
 
 module "github_notebook_service_ecs_redeploy_role" {
@@ -509,6 +571,7 @@ module "accounting_svc" {
     module.notebook_service.subnet_cidr_blocks,
     module.virtual_lab_manager.subnet_cidr_blocks,
     module.launch_system.api_subnet_cidr_blocks,
+    flatten(module.research_agent[*].subnet_cidr_blocks),
     ["${module.bastion_host.bastion_instance_private_ip}/32"],
     [var.core_web_app_in_azure_cidr_block],
   )
@@ -577,6 +640,77 @@ module "entitycore_svc" {
 
   source_datasync_role = var.source_datasync_role
 }
+
+module "logbook_svc" {
+  source = "./logbook_svc"
+
+  # Off until the common secret logbook_service_secrets_arn exists.
+  count = var.logbook_enabled ? 1 : 0
+
+  providers = {
+    aws = aws.logbook
+  }
+
+  aws_region               = local.aws_region
+  vpc_id                   = local.vpc_id
+  internet_access_route_id = local.route_table_private_subnets_id
+
+  private_alb_listener_arn      = local.private_alb_https_listener_arn
+  private_alb_security_group_id = data.terraform_remote_state.common.outputs.generic_private_alb_security_group_id
+  alb_listener_rule_priority    = 702 # free on the listener (700 cells_svc, 701 obi_one_v2)
+  # Must be below 702, because the ALB tries the lowest number first.
+  router_listener_rule_priority = 699
+  bastion_cidr_block            = "${module.bastion_host.bastion_instance_private_ip}/32"
+
+  # Must match the page router image's prefix.
+  base_path = "/api/logbook" # the image's SERVER_BASE_PATH default
+
+  # Exact origins: the server takes no host wildcard, so preview deployments can't open the live
+  # socket. In staging also localhost and 127.0.0.1 on any port (`:*`, as
+  # core_web_app_cors_origin_regex allows the other services), so a local web app reaches it.
+  allowed_origins = concat(
+    [for origin in local.core_web_app_origins : origin if !strcontains(origin, "*")],
+    local.is_staging ? ["http://localhost:*", "http://127.0.0.1:*"] : []
+  )
+
+  # The private ALB and the Azure Application Gateway; the module adds the router's subnets.
+  trusted_proxy_cidr_blocks = concat(
+    [
+      data.terraform_remote_state.common.outputs.private_alb_cidr_a,
+      data.terraform_remote_state.common.outputs.private_alb_cidr_b,
+    ],
+    var.azure_appgw_cidr_blocks,
+  )
+
+  keycloak_issuer = var.keycloak_sbo_realm_url
+  entitycore_url  = "https://${local.cell_a_primary_domain}/api/entitycore"
+
+  image_url             = var.logbook_svc_image_url
+  task_size             = var.logbook_svc_task_size
+  desired_count         = var.logbook_svc_desired_count
+  max_count             = var.logbook_svc_max_count
+  scale_out_busy_pct    = var.logbook_svc_scale_out_busy_pct
+  scale_in_busy_pct     = var.logbook_svc_scale_in_busy_pct
+  hand_off_busy_pct     = var.logbook_svc_hand_off_busy_pct
+  shed_loop_delay_ms    = var.logbook_svc_shed_loop_delay_ms
+  server_timing_enabled = !local.is_production
+
+  # Two routers in production, one per AZ, so a router deploy never stops page traffic.
+  router_image_url     = var.logbook_router_image_url
+  router_desired_count = 1
+  router_max_count     = local.is_production ? 2 : 1 # one 1 vCPU router carries about 200 busy pages
+
+  logbook_service_secrets_arn = data.terraform_remote_state.common.outputs.logbook_service_secrets_arn
+
+  db_name           = "logbook"
+  db_username       = "logbook"
+  db_instance_class = var.logbook_db_instance_class
+  db_multi_az       = local.is_production
+  redis_node_type   = var.logbook_redis_node_type
+
+  obi_backup_plan = "obi_plan"
+}
+
 module "auth_manager" {
   source = "./auth-manager"
 
@@ -644,9 +778,9 @@ module "obi_one_v2" {
 
   allowed_source_ip_cidr_blocks = ["0.0.0.0/0"]
 
-  amazon_linux_ecs_ami_id = data.aws_ami.amazon_linux_2_ecs.id
+  amazon_linux_ecs_ami_id = data.aws_ami.amazon_linux_2_ecs_arm64.id
 
-  docker_image_url = var.obi_one_v2_docker_image_url
+  docker_image_url = local.obi_one_v2_docker_image_url
 
   mount_base_dir = "/data" # used to prefix both volume_host_path and volume_container_path
   mount_buckets = [
@@ -677,6 +811,12 @@ module "obi_one_v2" {
 module "thumbnail_generation_api" {
   source = "./thumbnail-generation-api"
 
+  count = (local.is_staging || local.is_production) ? 1 : 0
+
+  providers = {
+    aws = aws.thumbnail-generation-api
+  }
+
   private_alb_https_listener_arn = local.private_alb_https_listener_arn
   route_table_id                 = local.route_table_private_subnets_id
   vpc_cidr_block                 = local.vpc_cidr_block
@@ -690,6 +830,7 @@ module "thumbnail_generation_api" {
   cors_origins                  = local.core_web_app_origins
   cors_origin_regex             = local.core_web_app_cors_origin_regex
   entitycore_url                = "https://${local.cell_a_primary_domain}/api/entitycore"
+  environment                   = local.is_production ? "production" : "staging"
 }
 
 module "virtual_lab_manager" {
@@ -827,6 +968,7 @@ module "launch_system" {
     [
       var.launch_system_aca_in_azure_cidr_block,
       var.launch_system_batch_in_azure_cidr_block,
+      var.core_web_app_in_azure_cidr_block,
     ],
   )
 
@@ -846,11 +988,11 @@ module "launch_system" {
   db_username     = "launch"
   obi_backup_plan = "obi_plan"
 
-  api_image_url                                              = "985539765147.dkr.ecr.us-east-1.amazonaws.com/launch-system/api:2026.10.4"
-  orchestrator_image_url                                     = "985539765147.dkr.ecr.us-east-1.amazonaws.com/launch-system/orchestrator:2026.10.4"
-  default_executor_image_url                                 = "985539765147.dkr.ecr.us-east-1.amazonaws.com/launch-system/runtimes/python3.12-compiler:2026.10.4"
-  python_3_12_openmpi5_neuron9_neurodamus_executor_image_url = "985539765147.dkr.ecr.us-east-1.amazonaws.com/launch-system/runtimes/python3.12-compiler-openmpi5-neuron9-neurodamus:2026.10.4"
-  python_3_12_compiler_cuda_12_8_image_url                   = "985539765147.dkr.ecr.us-east-1.amazonaws.com/launch-system/runtimes/python3.12-compiler-cuda12.8:2026.10.4"
+  api_image_url                                              = local.launch_system_api_image_url
+  orchestrator_image_url                                     = local.launch_system_orchestrator_image_url
+  default_executor_image_url                                 = local.launch_system_default_executor_image_url
+  python_3_12_openmpi5_neuron9_neurodamus_executor_image_url = local.launch_system_neurodamus_image_url
+  python_3_12_compiler_cuda_12_8_image_url                   = local.launch_system_cuda_image_url
 
   api_task_size          = var.launch_system_api_task_size
   executor_task_size     = var.launch_system_executor_task_size
@@ -877,10 +1019,11 @@ module "launch_system" {
   emodel_optimisation_launch_command = "source /data/scratch/run-emodel-optimisation-venv/bin/activate && python3 /data/scratch/run_emodel_optimisation.py"
 
   pcs_ami                            = var.pcs_ami
+  pcs_slurm_version                  = var.pcs_slurm_version
   pcs_nat_gateway_id                 = data.terraform_remote_state.common.outputs.nat_gateway_id
   pcs_cidr_block                     = "10.0.36.0/24"
   pcs_fsx_scratch_s3_bucket_name     = "obi-pcs-scratch-fsx-${local.suffix}"
-  pcs_large_nodes_max_instance_count = 20
+  pcs_large_nodes_max_instance_count = var.pcs_large_nodes_max_instance_count
   pcs_large_instance_type            = var.pcs_large_instance_type
   pcs_large_enable_efa               = var.pcs_large_enable_efa
   pcs_large_alternate_node_types     = [] # no alternates since we are using `hpc7a.96xlarge`
@@ -937,18 +1080,21 @@ module "dashboards" {
   aws_region = local.aws_region
 
   private_load_balancer_id = local.private_alb_https_listener_arn
-  private_load_balancer_target_suffixes = {
-    "AccountingService"   = module.accounting_svc.private_lb_rule_suffix
-    "EntityCoreService"   = module.entitycore_svc.private_lb_rule_suffix
-    "KeyCloak"            = module.cs.private_keycloak_lb_rule_suffix
-    "SmallScaleSimulator" = module.small_scale_simulator.private_lb_rule_suffix
-    "SonataCellService"   = module.cells_svc.private_lb_rule_suffix
-    "ThumbnailGenerator"  = module.thumbnail_generation_api.private_lb_rule_suffix
-    "VLabManager"         = module.virtual_lab_manager.private_arn_suffix
-    "ObiOneV2"            = module.obi_one_v2.private_lb_rule_suffix
-    "LaunchSystem"        = module.launch_system.private_lb_rule_suffix
-    "GradingService"      = module.grading_service.private_lb_rule_suffix
-  }
+  private_load_balancer_target_suffixes = merge(
+    {
+      "AccountingService"   = module.accounting_svc.private_lb_rule_suffix
+      "EntityCoreService"   = module.entitycore_svc.private_lb_rule_suffix
+      "KeyCloak"            = module.cs.private_keycloak_lb_rule_suffix
+      "SmallScaleSimulator" = module.small_scale_simulator.private_lb_rule_suffix
+      "SonataCellService"   = module.cells_svc.private_lb_rule_suffix
+      "VLabManager"         = module.virtual_lab_manager.private_arn_suffix
+      "ObiOneV2"            = module.obi_one_v2.private_lb_rule_suffix
+      "LaunchSystem"        = module.launch_system.private_lb_rule_suffix
+      "GradingService"      = module.grading_service.private_lb_rule_suffix
+    },
+    # Only where the service is deployed (staging and production).
+    { for service in module.thumbnail_generation_api : "ThumbnailGenerator" => service.private_lb_rule_suffix },
+  )
 }
 
 

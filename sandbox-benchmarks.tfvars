@@ -5,7 +5,6 @@ nexus_obp_bucket_name                     = "nexus-obp-sandbox-benchmarks-test"
 nexus_ship_bucket_name                    = "nexus-ship-sandbox-benchmarks-test"
 nexus_openscience_bucket_name             = "nexus-openscience-sandbox-benchmarks-test"
 virtual_lab_manager_docker_image_url      = "public.ecr.aws/openbraininstitute/virtual-lab-api:20250226.1"
-thumbnail_generation_api_docker_image_url = "bluebrain/thumbnail-generation-api:latest"
 cell_svc_docker_image_url                 = "public.ecr.aws/openbraininstitute/sonata-cell-position:2025.5.0"
 accounting_svc_docker_image_url           = "public.ecr.aws/openbraininstitute/accounting-service:latest"
 jupyterhub_ec2_type                       = "t3.micro"
@@ -56,16 +55,6 @@ small_scale_simulator_batch_workers = {
     max_worker_tasks     = 4
     capacity_provider    = "FARGATE_SPOT"
   }
-  mesh_skeletonization = {
-    task_size = {
-      cpu    = 16384
-      memory = 32768
-    }
-    num_workers_per_task = 1
-    queues               = ["mesh_skeletonization"]
-    max_worker_tasks     = 8
-    capacity_provider    = "FARGATE_SPOT"
-  }
 }
 
 core_web_app_stripe_publishable_key = "placeholder"
@@ -100,8 +89,10 @@ entitycore_svc_task_size = {
   memory = 2048
 }
 
-obi_one_v2_docker_image_url  = "public.ecr.aws/openbraininstitute/obi-one:2025.11.5"
-obi_one_v2_ec2_instance_type = "t3.small" # vCPUs: 2, Memory: 2 GiB
+obi_one_v2_base_image_url       = "public.ecr.aws/openbraininstitute/obi-one"
+obi_one_v2_tag                  = "2025.11.5"
+obi_one_v2_ec2_instance_type    = "t3.small" # vCPUs: 2, Memory: 2 GiB
+obi_one_v2_ec2_root_volume_size = null
 obi_one_v2_ecs_task_size = {
   cpu    = 2048
   memory = 1536
@@ -116,6 +107,8 @@ keycloak_client_uuid             = "edad02be-fd16-44b4-9864-1513d47b54b4"
 keycloak_client_id               = "core-webapp-main"
 
 # launch-system configuration
+launch_system_base_image_url = "985539765147.dkr.ecr.us-east-1.amazonaws.com/launch-system"
+launch_system_tag            = "2026.10.10"
 launch_system_api_task_size = {
   cpu    = 512
   memory = 1024
