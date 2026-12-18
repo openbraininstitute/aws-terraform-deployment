@@ -113,17 +113,6 @@ resource "aws_amplify_branch" "default" {
   })
 }
 
-resource "aws_amplify_branch" "develop" {
-  app_id      = aws_amplify_app.this.id
-  branch_name = "develop"
-
-  enable_auto_build = true
-
-  tags = merge(local.common_tags, {
-    Name = "${var.app_name}-develop"
-  })
-}
-
 resource "aws_iam_role" "amplify_domain" {
   name = "AWSAmplifyDomainRole-${var.route53_zone_id}"
 
@@ -175,11 +164,6 @@ resource "aws_amplify_domain_association" "this" {
   sub_domain {
     branch_name = var.default_branch
     prefix      = var.default_branch
-  }
-
-  sub_domain {
-    branch_name = "develop"
-    prefix      = "develop"
   }
 
   enable_auto_sub_domain = true
