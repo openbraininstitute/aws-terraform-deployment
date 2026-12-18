@@ -99,7 +99,7 @@ module "keycloak" {
   keycloak_management_port     = 9000
   keycloak_task_size           = var.keycloak_task_size
   keycloak_container_image_url = var.keycloak_container_image_url
-  keycloak_features            = ""
+  keycloak_features            = "cimd"
 
   keycloak_ecs_cluster_name = "keycloak-cluster"
   keycloak_ecs_service_name = "keycloak-service"
