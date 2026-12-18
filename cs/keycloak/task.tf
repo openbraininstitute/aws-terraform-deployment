@@ -47,7 +47,7 @@ resource "aws_ecs_task_definition" "sbo_keycloak_task" {
         startPeriod = 90
         retries     = 3
       }
-      environment = [
+      environment = concat([
         {
           name  = "KC_HOSTNAME"
           value = "https://${var.domain_name}/auth"
@@ -132,11 +132,12 @@ resource "aws_ecs_task_definition" "sbo_keycloak_task" {
           name  = "KC_LOG_LEVEL"
           value = "INFO"
         },
+        ], var.keycloak_features == "" ? [] : [
         {
           name  = "KC_FEATURES"
           value = var.keycloak_features
         },
-      ]
+      ])
       secrets = [
         {
           name      = "KEYCLOAK_ADMIN_PASSWORD"
