@@ -376,3 +376,9 @@ variable "pcs_large_enable_efa" {
   description = "Whether to use the EFA-enabled launch template for the large PCS node group"
   type        = bool
 }
+
+variable "azure_compute_cell_enabled" {
+  type        = bool
+  default     = true
+  description = "Whether to offer the Azure compute cell (cell_b) in the compute cell definitions (INFRA #646)"
+}

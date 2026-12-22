@@ -146,7 +146,9 @@ resource "aws_datasync_task" "opendata_s3_to_efs" {
 }
 
 resource "aws_datasync_task" "opendata_s3_to_azure" {
-  destination_location_arn = awscc_datasync_location_azure_blob.azure_blobstore_opendata.location_arn
+  count = var.azure_sync_enabled ? 1 : 0
+
+  destination_location_arn = awscc_datasync_location_azure_blob.azure_blobstore_opendata[0].location_arn
   source_location_arn      = aws_datasync_location_s3.opendata_source.arn
   includes {
     filter_type = "SIMPLE_PATTERN"
@@ -174,7 +176,9 @@ resource "aws_datasync_task" "opendata_s3_to_azure" {
 }
 
 resource "aws_datasync_task" "internal_s3_to_azure" {
-  destination_location_arn = awscc_datasync_location_azure_blob.azure_blobstore_internal_public_data.location_arn
+  count = var.azure_sync_enabled ? 1 : 0
+
+  destination_location_arn = awscc_datasync_location_azure_blob.azure_blobstore_internal_public_data[0].location_arn
   source_location_arn      = aws_datasync_location_s3.internal_source.arn
 
   provider = aws.uswest2
@@ -198,6 +202,8 @@ resource "aws_datasync_task" "internal_s3_to_azure" {
 }
 
 resource "awscc_datasync_location_azure_blob" "azure_blobstore_opendata" {
+  count = var.azure_sync_enabled ? 1 : 0
+
 
   provider = awscc.uswest2
 
@@ -211,6 +217,8 @@ resource "awscc_datasync_location_azure_blob" "azure_blobstore_opendata" {
 }
 
 resource "awscc_datasync_location_azure_blob" "azure_blobstore_internal_public_data" {
+  count = var.azure_sync_enabled ? 1 : 0
+
 
   provider = awscc.uswest2
 
@@ -224,38 +232,48 @@ resource "awscc_datasync_location_azure_blob" "azure_blobstore_internal_public_d
 }
 
 resource "aws_datasync_agent" "azure_agent_uswest2" {
+  count = var.azure_sync_enabled ? 1 : 0
+
   name           = "azure-agent"
   activation_key = var.azure_datasync_agent_activation_key_uswest2
   provider       = aws.uswest2
 }
 
 resource "aws_datasync_agent" "azure_agent_useast1" {
+  count = var.azure_sync_enabled ? 1 : 0
+
   name           = "azure-agent"
   activation_key = var.azure_datasync_agent_activation_key_useast1
 }
 
 resource "aws_datasync_location_nfs" "azure_opendata" {
+  count = var.azure_sync_enabled ? 1 : 0
+
   server_hostname = var.azure_nfs_server_hostname
   subdirectory    = var.azure_nfs_opendata_path
 
   provider = aws.uswest2
 
   on_prem_config {
-    agent_arns = [aws_datasync_agent.azure_agent_uswest2.arn]
+    agent_arns = [aws_datasync_agent.azure_agent_uswest2[0].arn]
   }
 }
 
 resource "aws_datasync_location_nfs" "azure_internal_publicdata" {
+  count = var.azure_sync_enabled ? 1 : 0
+
   server_hostname = var.azure_nfs_server_hostname
   subdirectory    = var.azure_nfs_internal_public_data_path
 
   on_prem_config {
-    agent_arns = [aws_datasync_agent.azure_agent_useast1.arn]
+    agent_arns = [aws_datasync_agent.azure_agent_useast1[0].arn]
   }
 }
 
 resource "aws_datasync_task" "opendata_s3_to_azure_nfs" {
-  destination_location_arn = aws_datasync_location_nfs.azure_opendata.arn
+  count = var.azure_sync_enabled ? 1 : 0
+
+  destination_location_arn = aws_datasync_location_nfs.azure_opendata[0].arn
   source_location_arn      = aws_datasync_location_s3.opendata_source.arn
 
   provider = aws.uswest2
@@ -285,7 +303,9 @@ resource "aws_datasync_task" "opendata_s3_to_azure_nfs" {
 }
 
 resource "aws_datasync_task" "internal_s3_to_azure_nfs" {
-  destination_location_arn = aws_datasync_location_nfs.azure_internal_publicdata.arn
+  count = var.azure_sync_enabled ? 1 : 0
+
+  destination_location_arn = aws_datasync_location_nfs.azure_internal_publicdata[0].arn
   source_location_arn      = aws_datasync_location_s3.internal_source.arn
 
   name = "internal-public-data-s3-to-azure-nfs-sync"

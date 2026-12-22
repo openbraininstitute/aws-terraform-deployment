@@ -10,7 +10,7 @@ locals {
     aws_subnet.untrusted_d.id,
   ]
 
-  compute_cell_definitions = {
+  all_compute_cell_definitions = {
     cell_a = {
       vendor     = "aws"
       region     = var.aws_region
@@ -254,6 +254,11 @@ locals {
         }
       }
     }
+  }
+
+  compute_cell_definitions = {
+    for name, cell in local.all_compute_cell_definitions : name => cell
+    if name != "cell_b" || var.azure_compute_cell_enabled
   }
 
   compute_cell_definitions_tmpl = jsonencode(local.compute_cell_definitions)

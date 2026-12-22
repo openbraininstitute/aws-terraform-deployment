@@ -934,6 +934,7 @@ module "public_data_sync_opendata" {
   azure_nfs_server_hostname                   = var.azure_nfs_server_hostname
   azure_nfs_opendata_path                     = var.azure_nfs_opendata_path
   azure_nfs_internal_public_data_path         = var.azure_nfs_internal_public_data_path
+  azure_sync_enabled                          = var.azure_launch_system_enabled
 
   datasync_target_account                = var.datasync_target_account
   destination_entitycore_internal_bucket = var.destination_entitycore_internal_bucket
@@ -966,12 +967,14 @@ module "launch_system" {
     module.launch_system.orchestrator_subnet_cidr_blocks,
     [module.launch_system.pcs_subnet_cidr_block],
     ["${module.bastion_host.bastion_instance_private_ip}/32"],
-    [
+    var.azure_launch_system_enabled ? [
       var.launch_system_aca_in_azure_cidr_block,
       var.launch_system_batch_in_azure_cidr_block,
-      var.core_web_app_in_azure_cidr_block,
-    ],
+    ] : [],
+    [var.core_web_app_in_azure_cidr_block],
   )
+
+  azure_compute_cell_enabled = var.azure_launch_system_enabled
 
   secrets_arn  = local.launch_system_secrets_arn
   cors_origins = local.core_web_app_origins
