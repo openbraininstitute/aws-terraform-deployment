@@ -165,8 +165,8 @@ opendata_paths_list = "production_opendata_paths.txt"
 
 core_web_app_in_azure_cidr_block = "10.103.1.0/27" # staging azure core web app aca range
 
-# Azure launch-system + Batch torn down (INFRA #646)
-azure_launch_system_enabled = false
+# Azure launch-system + Batch: flip to false in a separate PR once approved for prod (INFRA #646)
+azure_launch_system_enabled = true
 
 # From https://github.com/openbraininstitute/azure-terraform-deployment/blob/562f3fc/production.tfvars#L25
 launch_system_aca_in_azure_cidr_block = "10.121.0.0/16"
