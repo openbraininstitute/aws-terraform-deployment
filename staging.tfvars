@@ -169,6 +169,9 @@ opendata_paths_list = "staging_opendata_paths.txt"
 
 core_web_app_in_azure_cidr_block = "10.102.1.0/27" # staging azure core web app aca range
 
+# Azure launch-system + Batch torn down (INFRA #646)
+azure_launch_system_enabled = false
+
 # From https://github.com/openbraininstitute/azure-terraform-deployment/blob/562f3fc/staging.tfvars#L25
 launch_system_aca_in_azure_cidr_block = "10.120.0.0/16"
 # From https://github.com/openbraininstitute/azure-terraform-deployment/blob/0d9b29e/staging.tfvars#L30

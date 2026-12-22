@@ -55,6 +55,12 @@ variable "public_launch_efs_securitygroup_arn" {
   description = "ARN of the security group of the EFS for the public launch data"
 }
 
+variable "azure_sync_enabled" {
+  type        = bool
+  default     = true
+  description = "Whether to deploy the S3-to-Azure DataSync tasks, locations and agents (INFRA #646)"
+}
+
 variable "azure_blobstore_opendata_container_url" {
   type        = string
   description = "The URL to the container that will hold opendata"

@@ -21,6 +21,12 @@ variable "azure_appgw_cidr_blocks" {
   default     = []
 }
 
+variable "azure_launch_system_enabled" {
+  type        = bool
+  default     = true
+  description = "Whether the Azure launch-system and Batch (torn down in INFRA #646) are in use: the cell_b compute cell, the S3-to-Azure DataSync resources and the Azure launch-system CIDRs allowed into the AWS launch-system."
+}
+
 variable "launch_system_aca_in_azure_cidr_block" {
   type        = string
   description = "The cidr used by the launch-system ACA executors which are deployed within azure"
