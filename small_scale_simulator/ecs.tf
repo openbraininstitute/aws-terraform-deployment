@@ -620,40 +620,6 @@ resource "aws_ecs_service" "worker" {
   propagate_tags = "SERVICE"
 }
 
-
-# Auto Scaling Target for Worker Services
-resource "aws_appautoscaling_target" "worker" {
-  for_each = { for k, v in var.daemon_workers : k => v if v.autoscaler.enabled }
-
-  max_capacity       = each.value.autoscaler.max_num_worker_tasks
-  min_capacity       = each.value.num_worker_tasks
-  resource_id        = "service/${aws_ecs_cluster.main.name}/${aws_ecs_service.worker[each.key].name}"
-  scalable_dimension = "ecs:service:DesiredCount"
-  service_namespace  = "ecs"
-
-  tags = merge({ Name = "small_scale_simulator_as_target" }, var.tags)
-}
-
-# Auto Scaling Policy for Worker Services (CPU-based)
-resource "aws_appautoscaling_policy" "worker_cpu" {
-  for_each = { for k, v in var.daemon_workers : k => v if v.autoscaler.enabled }
-
-  name               = "small-scale-simulator-worker-${each.key}-cpu-scaling"
-  policy_type        = "TargetTrackingScaling"
-  resource_id        = aws_appautoscaling_target.worker[each.key].resource_id
-  scalable_dimension = aws_appautoscaling_target.worker[each.key].scalable_dimension
-  service_namespace  = aws_appautoscaling_target.worker[each.key].service_namespace
-
-  target_tracking_scaling_policy_configuration {
-    predefined_metric_specification {
-      predefined_metric_type = "ECSServiceAverageCPUUtilization"
-    }
-    target_value       = 80.0
-    scale_in_cooldown  = 60
-    scale_out_cooldown = 600
-  }
-}
-
 # Batch Worker Task Definitions
 resource "aws_ecs_task_definition" "batch_worker" {
   for_each = var.batch_workers
