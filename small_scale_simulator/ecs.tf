@@ -600,11 +600,6 @@ resource "aws_ecs_service" "worker" {
   task_definition = aws_ecs_task_definition.worker[each.key].arn
   desired_count   = each.value.num_worker_tasks
 
-  # Ignore desired_count changes to allow autoscaling or manual adjustments
-  lifecycle {
-    ignore_changes = [desired_count]
-  }
-
   dynamic "capacity_provider_strategy" {
     for_each = each.value.capacity_provider_strategy
     content {
