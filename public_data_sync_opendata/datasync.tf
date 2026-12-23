@@ -204,7 +204,6 @@ resource "aws_datasync_task" "internal_s3_to_azure" {
 resource "awscc_datasync_location_azure_blob" "azure_blobstore_opendata" {
   count = var.azure_sync_enabled ? 1 : 0
 
-
   provider = awscc.uswest2
 
   azure_access_tier        = "HOT"
@@ -218,7 +217,6 @@ resource "awscc_datasync_location_azure_blob" "azure_blobstore_opendata" {
 
 resource "awscc_datasync_location_azure_blob" "azure_blobstore_internal_public_data" {
   count = var.azure_sync_enabled ? 1 : 0
-
 
   provider = awscc.uswest2
 
