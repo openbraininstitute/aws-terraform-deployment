@@ -40,40 +40,24 @@ small_scale_simulator_daemon_workers = {
       memory = 8192
     }
     num_workers_per_task = 4
-    queues               = ["high", "medium"]
+    queues               = ["high", "medium", "low"]
     num_worker_tasks     = 1
-    autoscaler = {
-      enabled              = true
-      max_num_worker_tasks = 10
-    }
     capacity_provider_strategy = [
       { capacity_provider = "FARGATE", weight = 100 }
-    ]
-  }
-  large = {
-    task_size = {
-      cpu    = 16384
-      memory = 32768
-    }
-    num_workers_per_task = 12
-    queues               = ["medium", "low"]
-    num_worker_tasks     = 1
-    capacity_provider_strategy = [
-      { capacity_provider = "FARGATE", weight = 100 },
     ]
   }
 }
 
 small_scale_simulator_batch_workers = {
-  circuit_sim = {
+  overflow = {
     task_size = {
-      cpu    = 8192
-      memory = 16384
+      cpu    = 4096
+      memory = 8192
     }
     num_workers_per_task = 4
-    queues               = ["low"]
+    queues               = ["high", "medium", "low"]
     max_worker_tasks     = 4
-    capacity_provider    = "FARGATE_SPOT"
+    capacity_provider    = "FARGATE"
   }
   "4cpu-16gb" = {
     task_size = {
